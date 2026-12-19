@@ -1,5 +1,6 @@
 import { CheckCircle2, Plus, Save, Search, Trash2, X } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
+import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../store/AppContext';
 import { DrinkSize, Product, ProductCategory, RecipeIngredient } from '../types';
@@ -169,6 +170,10 @@ export const MenuRecipesScreen: React.FC = () => {
 
   return (
     <div className="flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto">
+      <MobileSecondaryHeader
+        title="Thực đơn nhanh"
+        subtitle={`${state.products.filter((p) => p.available).length}/${state.products.length} món đang bán`}
+      />
       <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="font-headline text-2xl font-bold text-ink">Thực đơn &amp; Công thức</h1>

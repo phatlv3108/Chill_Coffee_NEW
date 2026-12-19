@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { SafeImage } from '../components/SafeImage';
 import { STAFF_AVATAR_URL } from '../data/seedData';
 import { useApp } from '../store/AppContext';
@@ -79,7 +80,11 @@ export const ShiftsScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto">
+    <div className="flex-1 min-w-0 p-4 md:p-6 pb-24 lg:pb-6 flex flex-col gap-5 overflow-y-auto">
+      <MobileSecondaryHeader
+        title="Quản lý Ca làm việc"
+        subtitle={`${state.shift.name} • ${state.shift.cashierName}`}
+      />
       {/* Header */}
       <header className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div className="flex flex-col gap-1.5">
@@ -519,6 +524,39 @@ export const ShiftsScreen: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Mobile Sticky Bottom Actions matching Quản lý Ca làm việc (Mobile) */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-line px-4 py-3 grid grid-cols-2 gap-2.5 shadow-[0_-4px_20px_rgba(44,30,22,0.08)]">
+        <button
+          type="button"
+          onClick={() => {
+            setFlowType('out');
+            setFlowModalOpen(true);
+          }}
+          className="h-11 rounded-xl bg-surface-soft border border-line text-ink font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          Thu / Chi
+        </button>
+        {state.shift.isOpen ? (
+          <button
+            type="button"
+            onClick={closeCurrentShift}
+            className="h-11 rounded-xl bg-roasted-coffee hover:bg-deep-espresso text-pure-white font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Lock className="w-4 h-4" />
+            Chốt &amp; Đóng ca
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setOpenShiftModal(true)}
+            className="h-11 rounded-xl bg-sage-green hover:bg-sage-hover text-pure-white font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Play className="w-4 h-4" />
+            Mở ca mới
+          </button>
+        )}
+      </div>
     </div>
   );
 };

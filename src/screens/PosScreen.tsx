@@ -1,17 +1,21 @@
 import {
+  ArrowRight,
   ChefHat,
   Minus,
+  Moon,
   Plus,
   Search,
   ShoppingBag,
+  Sun,
   Tag,
   Trash2,
   UserPlus,
+  X,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../store/AppContext';
-import { OrderType, ProductCategory } from '../types';
+import { CartItem, OrderType, ProductCategory } from '../types';
 import { formatVND } from '../utils/format';
 
 const CATEGORY_PILLS: { id: ProductCategory; label: string }[] = [
@@ -26,6 +30,9 @@ const CATEGORY_PILLS: { id: ProductCategory; label: string }[] = [
 export const PosScreen: React.FC = () => {
   const {
     state,
+    currentUser,
+    isDark,
+    toggleTheme,
     orderType,
     setOrderType,
     activeTableId,
@@ -42,11 +49,13 @@ export const PosScreen: React.FC = () => {
     removeCartItem,
     clearCart,
     sendOrderToKitchen,
+    requestVoidWithPin,
     setActiveScreen,
   } = useApp();
 
   const [category, setCategory] = useState<ProductCategory>('all');
   const [search, setSearch] = useState('');
+  const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -76,29 +85,75 @@ export const PosScreen: React.FC = () => {
       : 0;
 
   const total = Math.max(0, subtotal - discount);
+  const totalItemCount = useMemo(
+    () => activeCart.reduce((s, item) => s + item.qty, 0),
+    [activeCart]
+  );
   const activeTable = state.tables.find((t) => t.id === activeTableId);
+  const isKitchenSentOrder = Boolean(
+    orderType === 'dine-in' &&
+      activeTable?.orderNumber &&
+      state.kdsTickets.some((t) => t.orderNumber === activeTable.orderNumber)
+  );
+
+  const handleRemoveItem = (item: CartItem) => {
+    if (isKitchenSentOrder) {
+      requestVoidWithPin({
+        actionTitle: 'Hủy món đã gửi bếp',
+        detailText: `${item.qty}x ${item.name} (${item.size})`,
+        orderNumber: activeOrderNumber,
+        amount: item.unitPrice * item.qty,
+        staffName: currentUser?.name ?? state.shift.cashierName,
+        onApproved: () => {
+          removeCartItem(item.id);
+        },
+      });
+    } else {
+      removeCartItem(item.id);
+    }
+  };
 
   return (
     <div className="flex-1 min-w-0 flex flex-col xl:flex-row min-h-screen xl:h-screen xl:overflow-hidden">
       {/* Left: Catalog */}
-      <section className="flex-1 min-w-0 flex flex-col p-4 md:p-5 gap-4 xl:overflow-y-auto">
+      <section className="flex-1 min-w-0 flex flex-col p-4 md:p-5 gap-3.5 md:gap-4 pb-36 xl:pb-5 xl:overflow-y-auto">
         {/* Top bar */}
         <header className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-          <div>
-            <h1 className="font-headline text-2xl font-bold text-ink leading-tight">
-              Bán hàng (POS)
-            </h1>
-            <p className="text-xs text-ink-muted mt-0.5">
-              {state.shift.name} • Thu ngân: {state.shift.cashierName}
-            </p>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h1 className="font-headline text-xl md:text-2xl font-bold text-ink leading-tight">
+                {orderType === 'dine-in' ? `Gọi món • ${activeTable?.name ?? 'Bàn 04'}` : orderType === 'takeaway' ? 'Gọi món • Mang về' : 'Gọi món • Giao hàng'}
+              </h1>
+              <p className="text-xs text-ink-muted mt-0.5">
+                {state.shift.name} • Thu ngân: {currentUser?.name ?? state.shift.cashierName}
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setActiveScreen('tables')}
+                className="h-9 px-3 rounded-xl bg-surface border border-line text-xs font-semibold text-ink cursor-pointer"
+              >
+                Đổi bàn
+              </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+                className="w-9 h-9 rounded-xl bg-surface border border-line flex items-center justify-center text-ink-muted cursor-pointer"
+              >
+                {isDark ? <Sun className="w-4 h-4 text-amber-warm" /> : <Moon className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label="Tìm món nhanh"
               placeholder="Tìm món nhanh (VD: cà phê muối, trà đào)..."
               className="w-full rounded-xl border border-line bg-surface pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-roasted-coffee/25 focus:border-roasted-coffee"
             />
@@ -114,7 +169,7 @@ export const PosScreen: React.FC = () => {
                 key={pill.id}
                 type="button"
                 onClick={() => setCategory(pill.id)}
-                className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
+                className={`px-3.5 md:px-4 py-2 rounded-full md:rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
                   active
                     ? 'bg-roasted-coffee text-pure-white border-roasted-coffee shadow-sm'
                     : 'bg-surface text-ink-muted border-line-soft hover:bg-surface-tint hover:text-ink'
@@ -126,8 +181,94 @@ export const PosScreen: React.FC = () => {
           })}
         </div>
 
-        {/* Product Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-3.5 pb-4">
+        {/* Mobile Compact Single-Column Product List (< md) matching Gọi món (Mobile) */}
+        <div className="flex flex-col gap-2.5 md:hidden">
+          {filteredProducts.map((prod) => {
+            const inCartItems = activeCart.filter((c) => c.productId === prod.id);
+            const inCartQty = inCartItems.reduce((s, c) => s + c.qty, 0);
+            const firstCartItem = inCartItems[0];
+            return (
+              <div
+                key={prod.id}
+                className={`rounded-2xl bg-surface border border-line-soft p-2.5 flex items-center gap-3 shadow-xs ${
+                  !prod.available ? 'opacity-60' : ''
+                }`}
+              >
+                <button
+                  type="button"
+                  disabled={!prod.available}
+                  onClick={() => openCustomize(prod)}
+                  className="w-[68px] h-[68px] rounded-xl overflow-hidden bg-surface-soft shrink-0 relative cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <SafeImage
+                    src={prod.image}
+                    alt={prod.name}
+                    className="w-full h-full object-cover"
+                    fallbackLabel={prod.name}
+                  />
+                </button>
+                <button
+                  type="button"
+                  disabled={!prod.available}
+                  onClick={() => openCustomize(prod)}
+                  className="flex-1 min-w-0 text-left cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <h3 className="text-sm font-bold text-ink truncate">{prod.name}</h3>
+                  <p className="font-mono text-sm font-bold text-accent tabular-nums mt-0.5">
+                    {formatVND(prod.displayPrice)}
+                  </p>
+                  {!prod.available && (
+                    <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-error-bg text-error-fg text-[10px] font-bold">
+                      Hết món
+                    </span>
+                  )}
+                </button>
+
+                {prod.available && (
+                  inCartQty > 0 && firstCartItem ? (
+                    <div className="inline-flex items-center gap-1.5 bg-surface-soft rounded-xl p-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          firstCartItem.qty === 1
+                            ? handleRemoveItem(firstCartItem)
+                            : updateCartQty(firstCartItem.id, -1)
+                        }
+                        aria-label={`Giảm ${prod.name}`}
+                        className="w-7 h-7 rounded-lg bg-surface text-ink flex items-center justify-center cursor-pointer"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="font-mono text-xs font-bold text-ink w-5 text-center tabular-nums">
+                        {inCartQty}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openCustomize(prod)}
+                        aria-label={`Thêm ${prod.name}`}
+                        className="w-7 h-7 rounded-lg bg-roasted-coffee text-pure-white flex items-center justify-center cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openCustomize(prod)}
+                      aria-label={`Chọn ${prod.name}`}
+                      className="w-9 h-9 rounded-xl bg-roasted-coffee text-pure-white flex items-center justify-center shrink-0 cursor-pointer shadow-xs"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  )
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop & Tablet Product Grid (md+) */}
+        <div className="hidden md:grid md:grid-cols-3 2xl:grid-cols-4 gap-3.5 pb-4">
           {filteredProducts.map((prod) => (
             <button
               key={prod.id}
@@ -175,8 +316,36 @@ export const PosScreen: React.FC = () => {
         </div>
       </section>
 
-      {/* Right: Cart Panel */}
-      <aside className="xl:w-[390px] 2xl:w-[420px] shrink-0 bg-surface border-t xl:border-t-0 xl:border-l border-line-soft flex flex-col shadow-lg xl:shadow-none">
+      {/* Mobile Floating Sage Cart Bar (< xl) */}
+      {totalItemCount > 0 && (
+        <div className="xl:hidden fixed bottom-[72px] inset-x-3 z-25">
+          <button
+            type="button"
+            onClick={() => setMobileCartOpen(true)}
+            className="w-full max-w-lg mx-auto h-13 px-4 rounded-2xl bg-sage-green hover:bg-sage-hover text-pure-white shadow-xl flex items-center justify-between gap-3 cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="px-2 py-0.5 rounded-lg bg-pure-white/20 font-mono text-xs font-bold tabular-nums">
+                {totalItemCount} món
+              </span>
+              <span className="text-sm font-bold">Xem đơn hàng</span>
+            </div>
+            <div className="flex items-center gap-1.5 font-mono text-sm font-bold tabular-nums">
+              <span>{formatVND(total)}</span>
+              <ArrowRight className="w-4 h-4" />
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* Right: Cart Panel (Drawer modal on < xl when opened, fixed side panel on xl+) */}
+      <aside
+        className={`${
+          mobileCartOpen
+            ? 'fixed inset-0 z-40 bg-surface flex flex-col'
+            : 'hidden xl:flex'
+        } xl:static xl:w-[390px] 2xl:w-[420px] shrink-0 bg-surface xl:border-l border-line-soft flex-col shadow-lg xl:shadow-none`}
+      >
         {/* Cart header */}
         <div className="p-4 border-b border-line-soft flex flex-col gap-3">
           <div className="flex items-center justify-between">
@@ -186,15 +355,27 @@ export const PosScreen: React.FC = () => {
                 Đơn {activeOrderNumber}
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={clearCart}
-              disabled={activeCart.length === 0}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-error-fg hover:underline disabled:opacity-40 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Xóa đơn
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={clearCart}
+                disabled={activeCart.length === 0}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-error-fg hover:underline disabled:opacity-40 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Xóa đơn
+              </button>
+              {mobileCartOpen && (
+                <button
+                  type="button"
+                  onClick={() => setMobileCartOpen(false)}
+                  aria-label="Đóng giỏ hàng"
+                  className="xl:hidden w-8 h-8 rounded-xl bg-surface-soft flex items-center justify-center text-ink cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Order type switch */}
@@ -295,9 +476,10 @@ export const PosScreen: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => removeCartItem(item.id)}
+                    onClick={() => handleRemoveItem(item)}
                     className="p-1 text-ink-subtle hover:text-error-fg cursor-pointer"
-                    aria-label="Xóa món"
+                    aria-label={isKitchenSentOrder ? `Hủy món ${item.name} (cần mã PIN)` : `Xóa ${item.name}`}
+                    title={isKitchenSentOrder ? 'Hủy món đã gửi bếp (Cần mã PIN Quản lý)' : 'Xóa món'}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -383,7 +565,10 @@ export const PosScreen: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => openCheckout()}
+              onClick={() => {
+                setMobileCartOpen(false);
+                openCheckout();
+              }}
               disabled={activeCart.length === 0}
               className="rounded-xl bg-sage-green py-3 text-sm font-bold text-pure-white hover:bg-sage-hover disabled:opacity-45 cursor-pointer transition-colors shadow-sm"
             >

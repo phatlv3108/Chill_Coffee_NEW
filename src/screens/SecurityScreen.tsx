@@ -9,6 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
 import { AuditActionType, AuditSeverity } from '../types';
 
@@ -48,6 +49,10 @@ export const SecurityScreen: React.FC = () => {
 
   return (
     <div className="flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto">
+      <MobileSecondaryHeader
+        title="Cảnh báo & Bảo mật"
+        subtitle={`${highRiskCount} rủi ro cao hôm nay`}
+      />
       {/* Header */}
       <header className="flex flex-col gap-3">
         <div>

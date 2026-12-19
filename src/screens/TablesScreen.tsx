@@ -1,9 +1,13 @@
 import {
   ArrowRightLeft,
   Clock,
+  Coffee,
   Combine,
   CreditCard,
+  Moon,
+  Plus,
   ShoppingBag,
+  Sun,
   Users,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
@@ -19,7 +23,17 @@ const AREA_TABS: { id: 'all' | TableArea; label: string }[] = [
 ];
 
 export const TablesScreen: React.FC = () => {
-  const { state, openTableInPos, openCheckout, transferTable, mergeTables } = useApp();
+  const {
+    state,
+    isDark,
+    toggleTheme,
+    setOrderType,
+    setActiveScreen,
+    openTableInPos,
+    openCheckout,
+    transferTable,
+    mergeTables,
+  } = useApp();
 
   const [area, setArea] = useState<'all' | TableArea>('all');
   const [selectedId, setSelectedId] = useState<string>('t-04');
@@ -47,10 +61,34 @@ export const TablesScreen: React.FC = () => {
   const tableTotal = (t: CafeTable) => t.items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
 
   return (
-    <div className="flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto">
-      {/* Header */}
-      <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
+    <div className="flex-1 min-w-0 p-4 md:p-6 pb-32 lg:pb-6 flex flex-col gap-4 md:gap-5 overflow-y-auto">
+      {/* Mobile Top App Bar matching Sơ đồ bàn (Mobile) */}
+      <div className="lg:hidden flex items-center justify-between gap-2 pb-1">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-deep-espresso text-warm-cream flex items-center justify-center">
+            <Coffee className="w-4 h-4" />
+          </div>
+          <div>
+            <h1 className="font-headline text-base font-bold text-ink leading-tight">Chill Coffee</h1>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sage-fg">
+              <span className="w-1.5 h-1.5 rounded-full bg-sage-green" />
+              {state.shift.name} • Sơ đồ bàn
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+          className="w-9 h-9 rounded-xl bg-surface border border-line flex items-center justify-center text-ink-muted cursor-pointer"
+        >
+          {isDark ? <Sun className="w-4 h-4 text-amber-warm" /> : <Moon className="w-4 h-4" />}
+        </button>
+      </div>
+
+      {/* Desktop Header */}
+      <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="hidden lg:block">
           <h1 className="font-headline text-2xl font-bold text-ink">Sơ đồ bàn</h1>
           <p className="text-sm text-ink-muted mt-0.5">
             Theo dõi bàn trống, khách đang ngồi, chuyển bàn và gộp hóa đơn theo khu vực
@@ -259,6 +297,19 @@ export const TablesScreen: React.FC = () => {
           </aside>
         )}
       </div>
+
+      {/* Mobile Floating + Mang về FAB */}
+      <button
+        type="button"
+        onClick={() => {
+          setOrderType('takeaway');
+          setActiveScreen('pos');
+        }}
+        className="lg:hidden fixed bottom-[76px] right-4 z-25 h-12 px-4 rounded-full bg-roasted-coffee hover:bg-deep-espresso text-pure-white font-semibold text-sm shadow-xl flex items-center gap-1.5 cursor-pointer"
+      >
+        <Plus className="w-4 h-4" />
+        Mang về
+      </button>
     </div>
   );
 };

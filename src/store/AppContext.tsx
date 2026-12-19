@@ -1,19 +1,23 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  AUTH_STAFF,
   INITIAL_AUDIT_LOGS,
   INITIAL_CUSTOMERS,
   INITIAL_INV_TRANSACTIONS,
   INITIAL_INVENTORY,
   INITIAL_KDS_TICKETS,
+  INITIAL_ORDERS,
   INITIAL_PERMISSIONS,
   INITIAL_PRODUCTS,
   INITIAL_PROMOTIONS,
   INITIAL_SHIFT,
   INITIAL_STAFF,
+  INITIAL_STOCKTAKE_ITEMS,
   INITIAL_TABLES,
 } from '../data/seedData';
 import {
   AuditLogEntry,
+  AuthUser,
   CafeTable,
   CartItem,
   CompletedOrder,
@@ -23,16 +27,26 @@ import {
   KdsStatus,
   KdsTicket,
   MemberTier,
+  OrderRecord,
   OrderType,
+  PendingVoidAction,
   PermissionItem,
   Product,
   Promotion,
   ScreenId,
   ShiftState,
   StaffMember,
+  StocktakeItem,
   ToastMessage,
 } from '../types';
 import { formatVND, getCurrentTimeHHMM, getInitials, makeId } from '../utils/format';
+import {
+  authenticateAccount,
+  authenticateStaffPin,
+  calculateCartTotals,
+  getDefaultScreenForRole,
+  validateManagerPin,
+} from '../utils/posLogic';
 
 interface PersistedState {
   products: Product[];
@@ -47,6 +61,8 @@ interface PersistedState {
   staff: StaffMember[];
   permissions: PermissionItem[];
   completedOrders: CompletedOrder[];
+  orders: OrderRecord[];
+  stocktakeItems: StocktakeItem[];
   nextOrderSeq: number;
   pointsRate: number;
   pointRedeemValue: number;
@@ -54,6 +70,7 @@ interface PersistedState {
 
 const STORAGE_KEY = 'chill-coffee-pos-state-v1';
 const THEME_KEY = 'chill-coffee-theme';
+const USER_KEY = 'chill-coffee-user-v1';
 
 function loadInitialState(): PersistedState {
   try {
@@ -74,6 +91,8 @@ function loadInitialState(): PersistedState {
           staff: parsed.staff ?? INITIAL_STAFF,
           permissions: parsed.permissions ?? INITIAL_PERMISSIONS,
           completedOrders: parsed.completedOrders ?? [],
+          orders: parsed.orders ?? INITIAL_ORDERS,
+          stocktakeItems: parsed.stocktakeItems ?? INITIAL_STOCKTAKE_ITEMS,
           nextOrderSeq: parsed.nextOrderSeq ?? 131,
           pointsRate: parsed.pointsRate ?? 2500,
           pointRedeemValue: parsed.pointRedeemValue ?? 100,
@@ -96,15 +115,42 @@ function loadInitialState(): PersistedState {
     staff: INITIAL_STAFF,
     permissions: INITIAL_PERMISSIONS,
     completedOrders: [],
+    orders: INITIAL_ORDERS,
+    stocktakeItems: INITIAL_STOCKTAKE_ITEMS,
     nextOrderSeq: 131,
     pointsRate: 2500,
     pointRedeemValue: 100,
   };
 }
 
+function loadInitialUser(): AuthUser | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autostart') === '1') {
+      return AUTH_STAFF[0];
+    }
+    const raw = localStorage.getItem(USER_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as AuthUser;
+      if (parsed && parsed.id && parsed.name) return parsed;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
+}
+
 interface AppContextValue {
+  currentUser: AuthUser | null;
+  authStaff: AuthUser[];
+  loginWithPin: (staffId: string, pin: string) => { ok: boolean; error?: string };
+  loginWithAccount: (identifier: string, password: string) => { ok: boolean; error?: string };
+  loginBiometric: () => void;
+  logoutToSwitchShift: () => void;
   activeScreen: ScreenId;
+  previousScreen: ScreenId;
   setActiveScreen: (screen: ScreenId) => void;
+  goBackScreen: () => void;
   isDark: boolean;
   toggleTheme: () => void;
   orderType: OrderType;
@@ -123,6 +169,10 @@ interface AppContextValue {
   checkoutOpen: boolean;
   openCheckout: (tableId?: string) => void;
   closeCheckout: () => void;
+  pendingVoid: PendingVoidAction | null;
+  requestVoidWithPin: (action: PendingVoidAction) => void;
+  closeVoidModal: () => void;
+  confirmVoidWithPin: (pin: string, reason: string) => { valid: boolean; error?: string };
   addToCart: (item: Omit<CartItem, 'id'>) => void;
   updateCartQty: (itemId: string, delta: number) => void;
   setCartQty: (itemId: string, qty: number) => void;
@@ -130,6 +180,11 @@ interface AppContextValue {
   clearCart: () => void;
   sendOrderToKitchen: () => void;
   completeCheckout: (method: 'cash' | 'vietqr' | 'card', printBill: boolean, printStickers: boolean) => void;
+  openOrderCheckout: (orderId: string) => void;
+  reprintOrderBill: (orderId: string) => void;
+  updateStocktakeCount: (itemId: string, actual: number) => void;
+  updateStocktakeReason: (itemId: string, reason: string) => void;
+  submitStocktakeReport: () => void;
   openTableInPos: (tableId: string) => void;
   transferTable: (fromId: string, toId: string) => void;
   mergeTables: (fromId: string, intoId: string) => void;
@@ -165,7 +220,14 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(() => loadInitialState());
-  const [activeScreen, setActiveScreen] = useState<ScreenId>('pos');
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => loadInitialUser());
+  const [activeScreen, setActiveScreenState] = useState<ScreenId>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('screen') as ScreenId | null;
+    if (requested) return requested;
+    return 'pos';
+  });
+  const [previousScreen, setPreviousScreen] = useState<ScreenId>('overview');
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return localStorage.getItem(THEME_KEY) === 'dark';
@@ -182,7 +244,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>('CHILL15');
   const [customizeProduct, setCustomizeProduct] = useState<Product | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState<boolean>(false);
+  const [pendingVoid, setPendingVoid] = useState<PendingVoidAction | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const setActiveScreen = useCallback((next: ScreenId) => {
+    setActiveScreenState((prev) => {
+      if (prev !== next) setPreviousScreen(prev);
+      return next;
+    });
+  }, []);
+
+  const goBackScreen = useCallback(() => {
+    setActiveScreenState((prev) => {
+      const target = previousScreen && previousScreen !== prev ? previousScreen : 'overview';
+      return target;
+    });
+  }, [previousScreen]);
+
+  useEffect(() => {
+    try {
+      if (currentUser) {
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+      } else {
+        localStorage.removeItem(USER_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [currentUser]);
 
   useEffect(() => {
     try {
@@ -231,6 +320,50 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const toggleTheme = useCallback(() => setIsDark((d) => !d), []);
+
+  const loginWithPin = useCallback(
+    (staffId: string, pin: string) => {
+      const res = authenticateStaffPin(staffId, pin, AUTH_STAFF);
+      if (!res.ok || !res.user) {
+        return { ok: false, error: res.error };
+      }
+      setCurrentUser(res.user);
+      setActiveScreenState(getDefaultScreenForRole(res.user.role));
+      setState((prev) => ({
+        ...prev,
+        shift: { ...prev.shift, cashierName: res.user!.name },
+      }));
+      pushToast(`Xin chào ${res.user.name} (${res.user.role})`, 'success');
+      return { ok: true };
+    },
+    [pushToast]
+  );
+
+  const loginWithAccount = useCallback(
+    (identifier: string, password: string) => {
+      const res = authenticateAccount(identifier, password, AUTH_STAFF);
+      if (!res.ok || !res.user) {
+        return { ok: false, error: res.error };
+      }
+      setCurrentUser(res.user);
+      setActiveScreenState(getDefaultScreenForRole(res.user.role));
+      pushToast(`Đăng nhập thành công: ${res.user.name}`, 'success');
+      return { ok: true };
+    },
+    [pushToast]
+  );
+
+  const loginBiometric = useCallback(() => {
+    const owner = AUTH_STAFF.find((s) => s.role === 'Quản trị') ?? AUTH_STAFF[0];
+    setCurrentUser(owner);
+    setActiveScreenState('overview');
+    pushToast(`Xác thực sinh trắc học thành công • ${owner.name}`, 'success');
+  }, [pushToast]);
+
+  const logoutToSwitchShift = useCallback(() => {
+    setCurrentUser(null);
+    pushToast('Đã khóa màn hình để đổi ca nhân viên', 'info');
+  }, [pushToast]);
 
   const activeTable = useMemo(
     () => state.tables.find((t) => t.id === activeTableId) ?? state.tables[0],
@@ -286,6 +419,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ],
     }));
   }, []);
+
+  const requestVoidWithPin = useCallback((action: PendingVoidAction) => {
+    setPendingVoid(action);
+  }, []);
+
+  const closeVoidModal = useCallback(() => {
+    setPendingVoid(null);
+  }, []);
+
+  const confirmVoidWithPin = useCallback(
+    (pin: string, reason: string) => {
+      if (!pendingVoid) return { valid: false, error: 'Không có yêu cầu hủy nào đang chờ' };
+      const res = validateManagerPin(pin, AUTH_STAFF);
+      if (!res.valid || !res.approverName) {
+        return { valid: false, error: res.error };
+      }
+      pendingVoid.onApproved(reason, res.approverName);
+      logAudit({
+        staffId: currentUser?.id ?? 'anh',
+        staffName: `${pendingVoid.staffName} (Duyệt: ${res.approverName})`,
+        actionType: 'cancel-item',
+        actionLabel: pendingVoid.actionTitle,
+        targetSummary: `${pendingVoid.orderNumber} • -${formatVND(pendingVoid.amount)} (${pendingVoid.detailText})`,
+        reason,
+        severity: 'high',
+      });
+      setPendingVoid(null);
+      pushToast(`Quản lý ${res.approverName} đã duyệt hủy • Ghi nhận nhật ký bảo mật`, 'warning');
+      return { valid: true };
+    },
+    [pendingVoid, currentUser, logAudit, pushToast]
+  );
 
   const addToCart = useCallback(
     (item: Omit<CartItem, 'id'>) => {
@@ -375,19 +540,51 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }),
     };
 
-    setState((prev) => ({
-      ...prev,
-      kdsTickets: [newTicket, ...prev.kdsTickets],
-      nextOrderSeq: orderType === 'dine-in' && activeTable?.orderNumber ? prev.nextOrderSeq : prev.nextOrderSeq + 1,
-      tables:
+    const totals = calculateCartTotals(activeCart);
+    const itemsSummary = activeCart.map((c) => `${c.qty}x ${c.name} (${c.size})`).join(', ');
+    const orderRecord: OrderRecord = {
+      id: `ord-${orderNum.replace('#', '')}`,
+      orderNumber: orderNum,
+      channel: orderType,
+      channelLabel:
         orderType === 'dine-in'
-          ? prev.tables.map((t) =>
-              t.id === activeTableId
-                ? { ...t, status: 'occupied', orderNumber: orderNum, minutesOpen: t.minutesOpen ?? 1 }
-                : t
-            )
-          : prev.tables,
-    }));
+          ? `${activeTable?.name ?? 'Bàn 04'} • ${
+              activeTable?.area === 'garden' ? 'Sân vườn' : activeTable?.area === 'balcony' ? 'Ban công' : 'Tầng 1'
+            }`
+          : orderType === 'takeaway'
+            ? 'Mang về'
+            : 'Giao hàng',
+      tableId: orderType === 'dine-in' ? activeTableId : undefined,
+      status: 'preparing',
+      paid: false,
+      createdTime: getCurrentTimeHHMM(),
+      itemsSummary,
+      itemCount: totals.itemCount,
+      total: totals.total,
+      items: activeCart,
+    };
+
+    setState((prev) => {
+      const existingIdx = prev.orders.findIndex((o) => o.orderNumber === orderNum);
+      const nextOrders =
+        existingIdx >= 0
+          ? prev.orders.map((o, idx) => (idx === existingIdx ? { ...o, ...orderRecord } : o))
+          : [orderRecord, ...prev.orders];
+      return {
+        ...prev,
+        kdsTickets: [newTicket, ...prev.kdsTickets],
+        orders: nextOrders,
+        nextOrderSeq: orderType === 'dine-in' && activeTable?.orderNumber ? prev.nextOrderSeq : prev.nextOrderSeq + 1,
+        tables:
+          orderType === 'dine-in'
+            ? prev.tables.map((t) =>
+                t.id === activeTableId
+                  ? { ...t, status: 'occupied', orderNumber: orderNum, minutesOpen: t.minutesOpen ?? 1 }
+                  : t
+              )
+            : prev.tables,
+      };
+    });
     pushToast(`Đã gửi phiếu ${orderNum} xuống Quầy Pha Chế (KDS)`, 'success');
   }, [activeCart, activeOrderNumber, orderType, activeTable, activeTableId, pushToast]);
 
@@ -482,6 +679,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               )
             : prev.tables;
 
+        const completedOrderRec: OrderRecord = {
+          id: `ord-${orderNum.replace('#', '')}`,
+          orderNumber: orderNum,
+          channel: orderType,
+          channelLabel:
+            orderType === 'dine-in'
+              ? `${activeTable?.name ?? 'Tại quán'} • ${
+                  activeTable?.area === 'garden' ? 'Sân vườn' : activeTable?.area === 'balcony' ? 'Ban công' : 'Tầng 1'
+                }`
+              : orderType === 'takeaway'
+                ? 'Mang về'
+                : 'Giao hàng',
+          status: 'completed',
+          paid: true,
+          paymentMethod: method,
+          createdTime: getCurrentTimeHHMM(),
+          itemsSummary: activeCart.map((c) => `${c.qty}x ${c.name} (${c.size})`).join(', '),
+          itemCount: activeCart.reduce((s, i) => s + i.qty, 0),
+          total,
+          customerName: selectedCustomerId
+            ? prev.customers.find((c) => c.id === selectedCustomerId)?.name
+            : undefined,
+          items: activeCart,
+        };
+
+        const existsInOrders = prev.orders.some((o) => o.orderNumber === orderNum);
+        const nextOrders = existsInOrders
+          ? prev.orders.map((o) => (o.orderNumber === orderNum ? { ...o, ...completedOrderRec } : o))
+          : [completedOrderRec, ...prev.orders];
+
         return {
           ...prev,
           inventory: nextInventory,
@@ -489,6 +716,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           customers: nextCustomers,
           promotions: nextPromos,
           tables: nextTables,
+          orders: nextOrders,
           completedOrders: [completedOrder, ...prev.completedOrders],
           nextOrderSeq: prev.nextOrderSeq + 1,
         };
@@ -521,6 +749,86 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     setCheckoutOpen(true);
   }, []);
+
+  const openOrderCheckout = useCallback(
+    (orderId: string) => {
+      const ord = state.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      if (ord.tableId) {
+        setOrderType('dine-in');
+        setActiveTableId(ord.tableId);
+        setCheckoutOpen(true);
+      } else {
+        setState((prev) => ({
+          ...prev,
+          orders: prev.orders.map((o) =>
+            o.id === orderId ? { ...o, paid: true, status: 'completed', paymentMethod: 'vietqr' } : o
+          ),
+          shift: { ...prev.shift, qrCardRevenue: prev.shift.qrCardRevenue + ord.total },
+        }));
+        pushToast(`Đã thu tiền đơn ${ord.orderNumber} (${formatVND(ord.total)})`, 'success');
+      }
+    },
+    [state.orders, pushToast]
+  );
+
+  const reprintOrderBill = useCallback(
+    (orderId: string) => {
+      const ord = state.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      pushToast(`Đang in lại hóa đơn ${ord.orderNumber} (${ord.channelLabel})`, 'info');
+    },
+    [state.orders, pushToast]
+  );
+
+  const updateStocktakeCount = useCallback((itemId: string, actual: number) => {
+    const safe = Math.max(0, Number(actual.toFixed(2)));
+    setState((prev) => ({
+      ...prev,
+      stocktakeItems: prev.stocktakeItems.map((item) =>
+        item.id === itemId ? { ...item, actual: safe, checked: true } : item
+      ),
+    }));
+  }, []);
+
+  const updateStocktakeReason = useCallback((itemId: string, reason: string) => {
+    setState((prev) => ({
+      ...prev,
+      stocktakeItems: prev.stocktakeItems.map((item) =>
+        item.id === itemId ? { ...item, reason } : item
+      ),
+    }));
+  }, []);
+
+  const submitStocktakeReport = useCallback(() => {
+    const staffName = currentUser?.name ?? state.shift.cashierName;
+    const code = `KK-${String(Math.floor(100 + Math.random() * 899))}`;
+    setState((prev) => {
+      const changed = prev.stocktakeItems.filter((s) => Number((s.actual - s.expected).toFixed(2)) !== 0);
+      const newTxs: InventoryTransaction[] = changed.map((s) => ({
+        id: makeId('itx'),
+        type: 'stocktake',
+        code,
+        itemName: s.name,
+        qtyDelta: Number((s.actual - s.expected).toFixed(2)),
+        unit: s.unit,
+        note: s.reason || 'Kiểm kho cuối ca trên thiết bị di động',
+        staff: staffName,
+        createdAt: `19/12/2026 • ${getCurrentTimeHHMM()}`,
+      }));
+      const nextInventory = prev.inventory.map((inv) => {
+        const match = prev.stocktakeItems.find((s) => s.inventoryId === inv.id && s.unit === inv.unit);
+        return match ? { ...inv, stock: match.actual } : inv;
+      });
+      return {
+        ...prev,
+        inventory: nextInventory,
+        invTransactions: [...newTxs, ...prev.invTransactions],
+        stocktakeItems: prev.stocktakeItems.map((s) => ({ ...s, expected: s.actual, checked: true })),
+      };
+    });
+    pushToast(`Đã gửi phiếu kiểm kho cuối ca ${code} thành công`, 'success');
+  }, [currentUser, state.shift.cashierName, pushToast]);
 
   const transferTable = useCallback(
     (fromId: string, toId: string) => {
@@ -903,8 +1211,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const value: AppContextValue = {
+    currentUser,
+    authStaff: AUTH_STAFF,
+    loginWithPin,
+    loginWithAccount,
+    loginBiometric,
+    logoutToSwitchShift,
     activeScreen,
+    previousScreen,
     setActiveScreen,
+    goBackScreen,
     isDark,
     toggleTheme,
     orderType,
@@ -923,6 +1239,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     checkoutOpen,
     openCheckout,
     closeCheckout: () => setCheckoutOpen(false),
+    pendingVoid,
+    requestVoidWithPin,
+    closeVoidModal,
+    confirmVoidWithPin,
     addToCart,
     updateCartQty,
     setCartQty,
@@ -930,6 +1250,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     clearCart,
     sendOrderToKitchen,
     completeCheckout,
+    openOrderCheckout,
+    reprintOrderBill,
+    updateStocktakeCount,
+    updateStocktakeReason,
+    submitStocktakeReport,
     openTableInPos,
     transferTable,
     mergeTables,

@@ -1,10 +1,13 @@
 export type ScreenId =
+  | 'overview'
   | 'pos'
   | 'tables'
+  | 'orders'
   | 'kds'
   | 'shifts'
   | 'menu'
   | 'inventory'
+  | 'stocktake'
   | 'crm'
   | 'promotions'
   | 'reports'
@@ -258,3 +261,62 @@ export interface ToastMessage {
   text: string;
   tone: 'success' | 'warning' | 'info' | 'error';
 }
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  initials: string;
+  role: 'Quản trị' | 'Quản lý' | 'Thu ngân' | 'Pha chế';
+  pin: string;
+  phone: string;
+  email: string;
+  shiftLabel: string;
+  avatar?: string;
+}
+
+export type OrderStatus = 'preparing' | 'unpaid' | 'completed';
+export type OrderStatusFilter = 'all' | OrderStatus;
+
+export interface OrderRecord {
+  id: string;
+  orderNumber: string;
+  channel: OrderType;
+  channelLabel: string;
+  tableId?: string;
+  status: OrderStatus;
+  paid: boolean;
+  paymentMethod?: 'cash' | 'vietqr' | 'card';
+  createdTime: string;
+  itemsSummary: string;
+  itemCount: number;
+  total: number;
+  customerName?: string;
+  items?: CartItem[];
+}
+
+export interface PendingVoidAction {
+  actionTitle: string;
+  detailText: string;
+  orderNumber: string;
+  amount: number;
+  staffName: string;
+  onApproved: (reason: string, approverName: string) => void;
+}
+
+export type StocktakeCategory = 'coffee' | 'dairy' | 'packaging';
+
+export interface StocktakeItem {
+  id: string;
+  inventoryId?: string;
+  name: string;
+  category: StocktakeCategory;
+  urgent: boolean;
+  expected: number;
+  actual: number;
+  step: number;
+  unit: string;
+  unitCost: number;
+  checked: boolean;
+  reason: string;
+}
+

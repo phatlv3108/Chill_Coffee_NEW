@@ -1,5 +1,6 @@
 import { Clock, Copy, Gift, Plus, Sparkles, Tag } from 'lucide-react';
 import React, { useMemo, useRef, useState } from 'react';
+import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
 import { PromoStatus, PromoType } from '../types';
 import { formatVND } from '../utils/format';
@@ -62,6 +63,10 @@ export const PromotionsScreen: React.FC = () => {
 
   return (
     <div className="flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto">
+      <MobileSecondaryHeader
+        title="Khuyến mãi & Combo"
+        subtitle={`${counts.active} ưu đãi đang chạy`}
+      />
       <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="font-headline text-2xl font-bold text-ink">Chương trình Khuyến mãi &amp; Combo</h1>

@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowDownToLine, ClipboardCheck, Package, Search, Trash2, X } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
 import { InventoryCategory, InventoryItem, InventoryTransaction } from '../types';
 import { formatVND } from '../utils/format';
@@ -13,7 +14,7 @@ function getStockStatus(item: InventoryItem): 'critical' | 'low' | 'ok' {
 }
 
 export const InventoryScreen: React.FC = () => {
-  const { state, adjustInventory } = useApp();
+  const { state, adjustInventory, setActiveScreen } = useApp();
   const [viewTab, setViewTab] = useState<ViewTab>('stock');
   const [catFilter, setCatFilter] = useState<'all' | InventoryCategory>('all');
   const [search, setSearch] = useState('');
@@ -60,6 +61,19 @@ export const InventoryScreen: React.FC = () => {
 
   return (
     <div className="flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto">
+      <MobileSecondaryHeader
+        title="Kho nguyên liệu"
+        subtitle={`${lowCount + criticalCount} mặt hàng sắp hết`}
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => setActiveScreen('stocktake')}
+            className="h-9 px-2.5 rounded-xl bg-amber-bg text-amber-fg text-xs font-bold cursor-pointer"
+          >
+            Kiểm kho
+          </button>
+        }
+      />
       <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="font-headline text-2xl font-bold text-ink">Kho nguyên liệu</h1>

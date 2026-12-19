@@ -1,6 +1,10 @@
 import {
+  ArrowLeft,
   Banknote,
   CheckCircle2,
+  ChefHat,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
   Printer,
   QrCode,
@@ -61,6 +65,7 @@ export const CheckoutModal: React.FC = () => {
     state,
     appliedPromoCode,
     setAppliedPromoCode,
+    sendOrderToKitchen,
     completeCheckout,
   } = useApp();
 
@@ -68,6 +73,7 @@ export const CheckoutModal: React.FC = () => {
   const [cashGiven, setCashGiven] = useState<string>('200000');
   const [printBill, setPrintBill] = useState(true);
   const [printStickers, setPrintStickers] = useState(true);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   const subtotal = useMemo(
     () => activeCart.reduce((sum, i) => sum + i.unitPrice * i.qty, 0),
@@ -94,13 +100,73 @@ export const CheckoutModal: React.FC = () => {
   if (!checkoutOpen) return null;
 
   const activeTable = state.tables.find((t) => t.id === activeTableId);
+  const channelTitle =
+    orderType === 'dine-in'
+      ? activeTable?.name ?? 'Bàn 04'
+      : orderType === 'takeaway'
+        ? 'Mang về'
+        : 'Giao hàng';
+  const totalItemCount = activeCart.reduce((s, i) => s + i.qty, 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-4xl max-h-[92vh] rounded-3xl bg-surface border border-line-soft shadow-2xl overflow-hidden flex flex-col lg:flex-row">
-        {/* Left: Summary */}
-        <div className="lg:w-[44%] bg-surface-tint/40 border-b lg:border-b-0 lg:border-r border-line-soft p-5 flex flex-col gap-4 overflow-y-auto">
-          <div className="flex items-start justify-between">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Thanh toán đơn ${activeOrderNumber}`}
+      className="fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-black/60 p-0 lg:p-4 backdrop-blur-xs"
+    >
+      <div className="w-full lg:max-w-4xl h-[96vh] lg:h-auto lg:max-h-[92vh] rounded-t-3xl lg:rounded-3xl bg-surface border border-line-soft shadow-2xl overflow-hidden flex flex-col lg:flex-row">
+        {/* Mobile Top Bar matching Thanh toán (Mobile) */}
+        <div className="lg:hidden flex items-center justify-between gap-2 px-4 py-3 border-b border-line-soft bg-surface shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={closeCheckout}
+              aria-label="Quay lại"
+              className="w-9 h-9 rounded-xl bg-surface-soft flex items-center justify-center text-ink cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="min-w-0">
+              <h2 className="font-headline text-base font-bold text-ink truncate">
+                Thanh toán • {channelTitle}
+              </h2>
+              <p className="text-[11px] text-ink-muted font-mono">{activeOrderNumber}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={sendOrderToKitchen}
+            className="h-9 px-3 rounded-xl bg-surface-tint border border-roasted-coffee/30 text-roasted-coffee dark:text-amber-warm text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <ChefHat className="w-3.5 h-3.5" />
+            Gửi bếp trước
+          </button>
+        </div>
+
+        {/* Left: Summary (Collapsible card on mobile, always expanded on lg+) */}
+        <div className="lg:w-[44%] bg-surface-tint/40 border-b lg:border-b-0 lg:border-r border-line-soft p-4 lg:p-5 flex flex-col gap-3 lg:gap-4 lg:overflow-y-auto shrink-0">
+          {/* Mobile Collapsible Header */}
+          <button
+            type="button"
+            onClick={() => setMobileSummaryOpen((o) => !o)}
+            className="lg:hidden w-full flex items-center justify-between text-left cursor-pointer"
+          >
+            <div>
+              <p className="text-xs font-semibold text-ink-muted">
+                Tóm tắt đơn ({totalItemCount} món)
+              </p>
+              <p className="font-headline text-lg font-bold text-accent tabular-nums">
+                {formatVND(total)}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-roasted-coffee dark:text-amber-warm">
+              {mobileSummaryOpen ? 'Thu gọn' : 'Chi tiết'}
+              {mobileSummaryOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </span>
+          </button>
+
+          <div className="hidden lg:flex items-start justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-accent">
                 Thanh toán hóa đơn
@@ -116,16 +182,9 @@ export const CheckoutModal: React.FC = () => {
                     : 'Giao hàng'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={closeCheckout}
-              className="lg:hidden p-1.5 rounded-lg text-ink-muted hover:bg-surface-soft cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
           </div>
 
-          <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+          <div className={`${mobileSummaryOpen ? 'flex' : 'hidden'} lg:flex flex-col gap-2 max-h-48 lg:max-h-56 overflow-y-auto pr-1`}>
             {activeCart.map((item) => (
               <div
                 key={item.id}
@@ -234,6 +293,10 @@ export const CheckoutModal: React.FC = () => {
           {/* Method Body */}
           {method === 'vietqr' && (
             <div className="rounded-2xl bg-canvas border border-line-soft p-5 text-center flex flex-col gap-2.5">
+              <div className="inline-flex items-center gap-2 mx-auto px-3 py-1 rounded-full bg-sage-bg text-sage-fg text-[11px] font-bold">
+                <span className="w-2 h-2 rounded-full bg-sage-green animate-pulse" />
+                Đang chờ xác nhận chuyển khoản VietQR...
+              </div>
               <div className="bg-pure-white p-3 rounded-2xl border border-line-soft w-fit mx-auto shadow-xs">
                 <VietQrSvg />
               </div>

@@ -6,6 +6,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { SafeImage } from '../components/SafeImage';
 import { IMAGES, REPORT_DATASETS } from '../data/seedData';
 import { useApp } from '../store/AppContext';
@@ -63,6 +64,10 @@ export const ReportsScreen: React.FC = () => {
 
   return (
     <div className="flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto">
+      <MobileSecondaryHeader
+        title="Báo cáo doanh thu"
+        subtitle={data.label}
+      />
       {/* Header */}
       <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>

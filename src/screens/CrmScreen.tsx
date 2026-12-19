@@ -1,5 +1,6 @@
 import { Award, Crown, Gift, Plus, Search, Settings2, SlidersHorizontal, Users, X } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
 import { MemberTier } from '../types';
 import { formatNumber, formatVND } from '../utils/format';
@@ -41,6 +42,10 @@ export const CrmScreen: React.FC = () => {
 
   return (
     <div className="flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto">
+      <MobileSecondaryHeader
+        title="Khách hàng & CRM"
+        subtitle={`${state.customers.length} hội viên gần đây`}
+      />
       <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="font-headline text-2xl font-bold text-ink">Khách hàng &amp; Hạng thành viên</h1>

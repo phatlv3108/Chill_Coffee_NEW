@@ -56,10 +56,19 @@ export const CustomizeDrinkModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-2xl max-h-[92vh] rounded-3xl bg-surface border border-line-soft shadow-2xl flex flex-col overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Tùy chỉnh ${customizeProduct.name}`}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4 backdrop-blur-xs"
+    >
+      <div className="w-full sm:max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl bg-surface border border-line-soft shadow-2xl flex flex-col overflow-hidden">
+        {/* Mobile Bottom-Sheet Drag Handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-surface-tint/40">
+          <span className="w-10 h-1.5 rounded-full bg-coffee-border" />
+        </div>
         {/* Header */}
-        <div className="flex items-start gap-4 p-5 border-b border-line-soft bg-surface-tint/40">
+        <div className="flex items-start gap-4 p-4 sm:p-5 border-b border-line-soft bg-surface-tint/40">
           <SafeImage
             src={customizeProduct.image}
             alt={customizeProduct.name}

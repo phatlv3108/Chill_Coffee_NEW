@@ -1,0 +1,1278 @@
+<!-- Chill Coffee — Xác nhận mã PIN Quản lý -->
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chill Coffee — Xác nhận mã PIN Quản lý</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F7F3EE',
+        'pure-white': '#FFFFFF',
+        'roasted-coffee': '#5C3A21',
+        'sage-green': '#5B7F5E',
+        'deep-espresso': '#2C1E16',
+        'coffee-tint': '#FFEDE4',
+        'coffee-soft': '#F1DFD5',
+        'coffee-border': '#D4C3B9',
+        'coffee-muted': '#6D5A50',
+        'coffee-subtle': '#877368',
+        'espresso-surface': '#3D2D24',
+        'espresso-border': '#54433A',
+        'sage-tint': '#D3FBD3',
+        'sage-dark': '#2C4E31',
+        'sage-hover': '#436647',
+        'amber-warm': '#D97736',
+        'amber-tint': '#FFF1E6',
+        'amber-dark': '#8A4516',
+        'kds-bg': '#1C1613',
+        'kds-card': '#2A211C',
+        'kds-surface': '#382C25',
+        'kds-border': '#4A3B32',
+        'kds-text': '#F7F3EE',
+        'kds-muted': '#C7B8AE',
+        'kds-amber': '#F59E0B',
+        'kds-red': '#B91C1C',
+        'error': '#BA1A1A',
+        'error-tint': '#FFDAD6',
+        'light-primary': '#5C3A21',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F3EE',
+        'light-on-surface': '#2C1E16',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-variant': '#6D5A50',
+        'light-outline': '#D4C3B9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .bg-red-cream-tint { background-color: #FDF2F0; }
+    .border-red-cream { border-color: #F2CFC7; }
+    .bg-muted-red { background-color: #C84B31; }
+    .text-muted-red { color: #C84B31; }
+    .bg-dim-scrim { background-color: rgba(44, 30, 22, 0.62); }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-espresso font-body antialiased">
+
+  <!-- Background: Dimmed Chill Coffee POS Order Screen (1280x1024) -->
+  <div class="min-h-[1024px] w-full grid grid-cols-1 lg:grid-cols-[96px_13fr_7fr] select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Navigation Rail -->
+    <aside class="bg-deep-espresso text-pure-white min-h-[1024px] flex flex-col items-center justify-between py-6 px-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="w-full flex flex-col items-center gap-6">
+        <div class="flex flex-col items-center gap-1 text-center">
+          <div class="w-11 h-11 rounded-md bg-roasted-coffee flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px] text-pure-white" style="font-variation-settings: &#39;FILL&#39; 1;">coffee</span>
+          </div>
+          <span class="font-headline text-label-sm text-pure-white" data-design-text-token="label-sm">Chill Coffee</span>
+        </div>
+
+        <nav class="w-full flex flex-col items-center gap-2">
+          <div class="w-full py-3 px-1 rounded-md bg-roasted-coffee text-pure-white flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">point_of_sale</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Bán hàng</span>
+          </div>
+          <div class="w-full py-3 px-1 rounded-md text-coffee-soft flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[22px]">table_restaurant</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Sơ đồ bàn</span>
+          </div>
+          <div class="w-full py-3 px-1 rounded-md text-coffee-soft flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[22px]">coffee_maker</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Pha chế</span>
+          </div>
+          <div class="w-full py-3 px-1 rounded-md text-coffee-soft flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[22px]">receipt_long</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Đơn hàng</span>
+          </div>
+        </nav>
+      </div>
+
+      <div class="w-full flex flex-col items-center gap-2 pt-4 border-t border-espresso-border">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0akjw_HbXQJK4FoFrBpC0mISDqd3amHax-3f9Ig46OxZWJdsU63B40eAQSrPZKSyyliHVZCu35UtTRblf2Oxn4nlVDAPXqu-MGVwoU3toYTWauDCfc0wjJb-qT2-Xo-K1lkvLA2KL1NeGBOsWowJDO-QKwET_v9VRXL6YleKx69Doy7EPexkk2d5QOdiuUb8qmpCdc8bc5STFLvRk_n2OTiDsEaINPJn2Onb_fSQqQsLxFx8" alt class="w-10 h-10 rounded-full object-cover border border-espresso-border">
+        <span class="px-2 py-1 rounded-full bg-sage-tint text-sage-dark font-label text-label-sm" data-design-text-token="label-sm">Ca chiều</span>
+      </div>
+    </aside>
+
+    <!-- Center Menu Grid -->
+    <div class="bg-warm-cream p-6 flex flex-col gap-4 min-w-0">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex-1 h-10 rounded-md bg-pure-white border border-coffee-border px-3 flex items-center gap-2 text-coffee-muted">
+          <span class="material-symbols-outlined text-[20px]">search</span>
+          <span class="font-body text-body-md" data-design-text-token="body-md">Tìm kiếm món...</span>
+        </div>
+        <div class="inline-flex items-center bg-pure-white border border-coffee-border rounded-md p-1 gap-1">
+          <span class="px-3 py-1.5 rounded-sm bg-roasted-coffee text-pure-white font-label text-label-md" data-design-text-token="label-md">Tại quán - Bàn 04</span>
+          <span class="px-3 py-1.5 rounded-sm text-coffee-muted font-label text-label-md" data-design-text-token="label-md">Mang về</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="px-4 py-1.5 rounded-full bg-roasted-coffee text-pure-white font-label text-label-md" data-design-text-token="label-md">Tất cả</span>
+        <span class="px-4 py-1.5 rounded-full bg-pure-white border border-coffee-border text-deep-espresso font-label text-label-md" data-design-text-token="label-md">Cà phê</span>
+        <span class="px-4 py-1.5 rounded-full bg-pure-white border border-coffee-border text-deep-espresso font-label text-label-md" data-design-text-token="label-md">Trà trái cây</span>
+        <span class="px-4 py-1.5 rounded-full bg-pure-white border border-coffee-border text-deep-espresso font-label text-label-md" data-design-text-token="label-md">Đá xay</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div class="bg-pure-white border border-coffee-border rounded-lg overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0nuePVpufCSBoTnGRt_24uAFOzW3XDPaEtCkDIzbdM5rbXpf3P4JNhSWZhA2JFT1N7ccmoVJpv9cNNgYluW0shQ_PsVuJbDxMb1j2IhqE7tyjmBksej2onlMoMJXzOVQo2QlJKyW1zlaMT3zeS0ph9543N-1MOrJU1mXipRkQhGxGwuTMNCDwQBTW11JM6jtnb2EIkdaA1DhePXfLbrkQy6XkQr8D_twZl1v_Ytc10a0Wyxw" alt class="w-full h-36 object-cover">
+          <div class="p-3">
+            <div class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Cà phê muối</div>
+            <div class="font-mono text-mono-sm text-roasted-coffee mt-1" data-design-text-token="mono-sm">42.000đ</div>
+          </div>
+        </div>
+        <div class="bg-pure-white border border-coffee-border rounded-lg overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC98zz3A6H7FWVEMJ7apr0p-LMBVClVN27sJWsQGLhbbxxSjongfJ8FunfwImdvaUPv-4_szj4Zci5cOVPy0BHbWOUow816k5rE4bm0-kAL5RI9pfchLpfPNH27nR454nV23EPRGKcOUIjp_Mq-U0XLElg7oE7X16mvwtVuB3agIfzEICe0mD9rxrxMBHwXdaGFCC6iUaQS2brG7oEdTMQ9RKHNiAnfJ-pv_lQVQLDUVr1hMs_xfdg" alt class="w-full h-36 object-cover">
+          <div class="p-3">
+            <div class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Trà đào cam sả</div>
+            <div class="font-mono text-mono-sm text-roasted-coffee mt-1" data-design-text-token="mono-sm">45.000đ</div>
+          </div>
+        </div>
+        <div class="bg-pure-white border border-coffee-border rounded-lg overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDN1msl0obZ7lsRXg3ZJD9tiwUoXgJNUkVOEMhiobeyzdayU1wA58FPcsUFmY9TGdz98Tvco_c1SVBiFH9FaNYXcIXsXYENW1QdI6Jk-J89QqUcIFJrfkqI3Zg7xLUOyh-li0Ja9TBySDGcjLDEhE67DWeu15PtU6vuarNUg8wnLzs8Ia2h9mQCK0VZKhlf7Yp40-bGG-nvWNvfaEBIkLJ3oSZGukmleon8Y2Bup1MfsZdeoJ5N_2RKmcY" alt class="w-full h-36 object-cover">
+          <div class="p-3">
+            <div class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Bạc xỉu kem trứng</div>
+            <div class="font-mono text-mono-sm text-roasted-coffee mt-1" data-design-text-token="mono-sm">45.000đ</div>
+          </div>
+        </div>
+        <div class="bg-pure-white border border-coffee-border rounded-lg overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1Ei9CQ0hVUXy3z9yhq2vnTFA6OchRxm4l6HH2WwODnBYKDxiLK4qr-DscV9x4uPF6vDtWKdvWEVVutLW53nrIhRIbBzh_oJzWDWP3s6I-0bH2wNv-b99LPd1fVDq_1rUK-jSvmeliF1gbG1Rp4dbrPdgPmVrSpSoXby_cqJa-v4rM2-SeZwqt72Xig2BGSLXsCMncVloPx_3HHBpofpR9WrggttN5J9x_YA25a6cxzpZMDVfD" alt class="w-full h-36 object-cover">
+          <div class="p-3">
+            <div class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Matcha Latte</div>
+            <div class="font-mono text-mono-sm text-roasted-coffee mt-1" data-design-text-token="mono-sm">52.000đ</div>
+          </div>
+        </div>
+        <div class="bg-pure-white border border-coffee-border rounded-lg overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAsafpYvCjJBEl0SM46jAqEBl25-o7AJSmtpl34k2WXczJoIpW1SglkFKypi0e6CyvGvfypD9zA8vwjvdBJtpGKd4TvpULhMAZ99l_btzctb0WfYWullPdgk4gqUoGjkhcJw8jnvdfDUYRda4LEqD3wNunUds7ij6oHuQZteGhTpPF6EcevPMyoOpFDJ-I_GB4FkIB_PL6S2YnOV1z4H7WZuwEvoiYJu2v_5Qk5D_ZW1-Ipoo9Pv68QBEg" alt class="w-full h-36 object-cover">
+          <div class="p-3">
+            <div class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Trà vải hoa hồng</div>
+            <div class="font-mono text-mono-sm text-roasted-coffee mt-1" data-design-text-token="mono-sm">48.000đ</div>
+          </div>
+        </div>
+        <div class="bg-pure-white border border-coffee-border rounded-lg overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAl-tW--uUWhKPpkadbCY9U7nZRYCeHawsfjAeio0wzsKvQnl1IOfPLbKwffBDNfjUhRH-VbeZlwNSFdXtMSaUFUCB1RQR1l7ucXnCZIR6OlppuHJnwdkoN662ZDZiUVD3D6c-BWxohBON6LFNZJWPPAeZPWmBtzkdWxxlWJ6yTHNDzN0Rb3ysIMoiVvXaotRRCg5c7H6gfHmeYvm-RR2oiMavroV8cjRPHwLN1qRVdgaBavIEVZXj7o-M" alt class="w-full h-36 object-cover">
+          <div class="p-3">
+            <div class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Croissant bơ tỏi</div>
+            <div class="font-mono text-mono-sm text-roasted-coffee mt-1" data-design-text-token="mono-sm">38.000đ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Order Summary Panel -->
+    <div class="bg-pure-white border-l border-coffee-border p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-coffee-border">
+          <div>
+            <div class="font-headline text-headline-md text-deep-espresso" data-design-text-token="headline-md">Đơn #0128 • Bàn 04</div>
+            <div class="font-body text-body-sm text-coffee-muted mt-0.5" data-design-text-token="body-sm">Thu ngân: Trần Quốc Bảo</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-amber-tint text-amber-dark font-label text-label-sm" data-design-text-token="label-sm">Đã báo bếp</span>
+        </div>
+
+        <div class="py-4 space-y-3">
+          <div class="p-3 rounded-md bg-red-cream-tint border border-red-cream flex items-center justify-between">
+            <div>
+              <div class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">1x Trà đào cam sả</div>
+              <div class="font-body text-body-sm text-error" data-design-text-token="body-sm">Đang yêu cầu hủy món</div>
+            </div>
+            <span class="font-mono text-mono-sm text-deep-espresso" data-design-text-token="mono-sm">45.000đ</span>
+          </div>
+          <div class="p-3 rounded-md bg-warm-cream border border-coffee-border flex items-center justify-between">
+            <div>
+              <div class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">2x Cà phê muối</div>
+              <div class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Ít đá • Kem mặn</div>
+            </div>
+            <span class="font-mono text-mono-sm text-deep-espresso" data-design-text-token="mono-sm">84.000đ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-coffee-border space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Tổng tạm tính</span>
+          <span class="font-headline text-headline-md text-deep-espresso" data-design-text-token="headline-md">129.000đ</span>
+        </div>
+        <div class="h-12 rounded-md bg-roasted-coffee text-pure-white flex items-center justify-center font-label text-label-lg" data-design-text-token="label-lg">Thanh toán</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dimmed Scrim & Centered Manager PIN Authorization Modal (~420px width) -->
+  <main class="fixed inset-0 bg-dim-scrim flex items-center justify-center p-4 z-50">
+    <section role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full max-w-[420px] bg-pure-white rounded-xl border border-coffee-border shadow-2xl p-6">
+      <!-- Modal Header -->
+      <header class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-full bg-red-cream-tint border border-red-cream flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px] text-muted-red" style="font-variation-settings: &#39;FILL&#39; 1;">admin_panel_settings</span>
+          </div>
+          <div>
+            <h1 id="modal-title" class="font-headline text-headline-md text-deep-espresso" data-design-text-token="headline-md">Yêu cầu mã PIN Quản lý</h1>
+            <p class="font-body text-body-sm text-coffee-muted mt-0.5" data-design-text-token="body-sm">Thao tác nhạy cảm sẽ được ghi vào Nhật ký chống thất thoát</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-modal" aria-label="Đóng hộp thoại" class="w-8 h-8 rounded-full hover:bg-warm-cream text-coffee-muted hover:text-deep-espresso flex items-center justify-center transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+
+      <!-- Action Summary Box -->
+      <div class="bg-red-cream-tint border border-red-cream rounded-md p-3.5 space-y-1.5 mb-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-sm text-coffee-muted" data-design-text-token="label-sm">Thao tác:</span>
+          <span class="font-label text-label-md text-error" data-design-text-token="label-md">Hủy món đã gửi bếp</span>
+        </div>
+        <div class="flex items-start justify-between gap-2">
+          <span class="font-label text-label-sm text-coffee-muted shrink-0" data-design-text-token="label-sm">Chi tiết:</span>
+          <span class="font-title text-title-md text-deep-espresso text-right" data-design-text-token="title-md">Đơn #0128 (Bàn 04) • 1x Trà đào cam sả (-45.000đ)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-red-cream">
+          <span class="font-label text-label-sm text-coffee-muted" data-design-text-token="label-sm">Nhân viên thực hiện:</span>
+          <span class="font-body text-body-sm text-deep-espresso" data-design-text-token="body-sm">Trần Quốc Bảo (Thu ngân)</span>
+        </div>
+      </div>
+
+      <!-- Mandatory Reason Selector -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-label text-label-md text-deep-espresso" data-design-text-token="label-md">Lý do hủy món *</span>
+          <span id="selected-reason-label" class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Đã chọn: Khách đổi ý</span>
+        </div>
+        <div class="flex flex-wrap gap-2" id="reason-chips">
+          <button type="button" data-reason="Khách đổi ý" aria-pressed="true" class="reason-chip px-3 py-1.5 rounded-full bg-roasted-coffee text-pure-white border border-roasted-coffee font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">Khách đổi ý</button>
+          <button type="button" data-reason="Khách chờ lâu" aria-pressed="false" class="reason-chip px-3 py-1.5 rounded-full bg-warm-cream text-deep-espresso border border-coffee-border hover:bg-coffee-soft font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">Khách chờ lâu</button>
+          <button type="button" data-reason="Bấm nhầm món" aria-pressed="false" class="reason-chip px-3 py-1.5 rounded-full bg-warm-cream text-deep-espresso border border-coffee-border hover:bg-coffee-soft font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">Bấm nhầm món</button>
+          <button type="button" data-reason="Hết nguyên liệu" aria-pressed="false" class="reason-chip px-3 py-1.5 rounded-full bg-warm-cream text-deep-espresso border border-coffee-border hover:bg-coffee-soft font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">Hết nguyên liệu</button>
+        </div>
+      </div>
+
+      <!-- Manager PIN Input (6 dots, 3 filled by default) -->
+      <div class="mb-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-label text-label-md text-deep-espresso" data-design-text-token="label-md">Quản lý nhập mã PIN xác nhận (6 số)</span>
+          <span id="pin-counter" class="font-mono text-mono-sm text-coffee-muted" data-design-text-token="mono-sm">3 / 6</span>
+        </div>
+        <div class="bg-warm-cream border border-coffee-border rounded-md py-2.5 px-4 flex items-center justify-center gap-3.5" id="modal-pin-dots" aria-label="Mã PIN Quản lý 6 số">
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-roasted-coffee transition-colors duration-state-change"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-roasted-coffee transition-colors duration-state-change"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-roasted-coffee transition-colors duration-state-change"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white transition-colors duration-state-change"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white transition-colors duration-state-change"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white transition-colors duration-state-change"></span>
+        </div>
+      </div>
+
+      <!-- Touch Numeric Keypad (3x4 grid) -->
+      <div class="grid grid-cols-3 gap-2 mb-4" id="modal-keypad">
+        <button type="button" data-key="1" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">1</button>
+        <button type="button" data-key="2" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">2</button>
+        <button type="button" data-key="3" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">3</button>
+
+        <button type="button" data-key="4" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">4</button>
+        <button type="button" data-key="5" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">5</button>
+        <button type="button" data-key="6" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">6</button>
+
+        <button type="button" data-key="7" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">7</button>
+        <button type="button" data-key="8" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">8</button>
+        <button type="button" data-key="9" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">9</button>
+
+        <button type="button" id="btn-modal-clear" class="h-12 rounded-md bg-pure-white hover:bg-error-tint/50 border border-coffee-border font-label text-label-md text-coffee-muted hover:text-error transition-colors duration-state-change flex items-center justify-center" data-design-text-token="label-md">Xóa</button>
+        <button type="button" data-key="0" class="modal-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="title-lg">0</button>
+        <button type="button" id="btn-modal-backspace" aria-label="Xóa một số" class="h-12 rounded-md bg-pure-white hover:bg-coffee-soft border border-coffee-border text-deep-espresso transition-colors duration-state-change flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">backspace</span>
+        </button>
+      </div>
+
+      <!-- Inline status feedback (hidden by default) -->
+      <div id="modal-status" hidden class="mb-3 px-3 py-2 rounded-md bg-sage-tint border border-sage-green/40 font-label text-label-sm text-sage-dark text-center" data-design-text-token="label-sm">
+        Đã duyệt hủy món và ghi nhận vào Nhật ký chống thất thoát.
+      </div>
+
+      <!-- Bottom Action Buttons -->
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="btn-cancel-modal" class="h-11 rounded-md border border-coffee-border bg-pure-white hover:bg-warm-cream text-deep-espresso font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Hủy bỏ</button>
+        <button type="button" id="btn-confirm-void" class="h-11 rounded-md bg-roasted-coffee hover:bg-deep-espresso text-pure-white font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Xác nhận duyệt hủy</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const reasonChips = document.querySelectorAll('.reason-chip');
+      const selectedReasonLabel = document.getElementById('selected-reason-label');
+      const pinDots = document.querySelectorAll('#modal-pin-dots .pin-dot');
+      const pinCounter = document.getElementById('pin-counter');
+      const modalStatus = document.getElementById('modal-status');
+
+      let pin = '123'; // 3 filled dots by default
+      let selectedReason = 'Khách đổi ý';
+
+      function renderDots() {
+        pinDots.forEach((dot, idx) => {
+          if (idx < pin.length) {
+            dot.className = 'pin-dot w-3.5 h-3.5 rounded-full bg-roasted-coffee transition-colors duration-state-change';
+          } else {
+            dot.className = 'pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white transition-colors duration-state-change';
+          }
+        });
+        pinCounter.textContent = pin.length + ' / 6';
+      }
+
+      reasonChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          reasonChips.forEach((c) => {
+            c.className = 'reason-chip px-3 py-1.5 rounded-full bg-warm-cream text-deep-espresso border border-coffee-border hover:bg-coffee-soft font-label text-label-sm transition-colors duration-state-change';
+            c.setAttribute('aria-pressed', 'false');
+          });
+          chip.className = 'reason-chip px-3 py-1.5 rounded-full bg-roasted-coffee text-pure-white border border-roasted-coffee font-label text-label-sm transition-colors duration-state-change';
+          chip.setAttribute('aria-pressed', 'true');
+          selectedReason = chip.getAttribute('data-reason');
+          selectedReasonLabel.textContent = 'Đã chọn: ' + selectedReason;
+        });
+      });
+
+      document.querySelectorAll('.modal-key').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (pin.length < 6) {
+            pin += btn.getAttribute('data-key');
+            modalStatus.hidden = true;
+            renderDots();
+          }
+        });
+      });
+
+      document.getElementById('btn-modal-clear').addEventListener('click', () => {
+        pin = '';
+        modalStatus.hidden = true;
+        renderDots();
+      });
+
+      document.getElementById('btn-modal-backspace').addEventListener('click', () => {
+        if (pin.length > 0) {
+          pin = pin.slice(0, -1);
+          modalStatus.hidden = true;
+          renderDots();
+        }
+      });
+
+      document.getElementById('btn-confirm-void').addEventListener('click', () => {
+        if (pin.length < 6) {
+          modalStatus.className = 'mb-3 px-3 py-2 rounded-md bg-red-cream-tint border border-red-cream font-label text-label-sm text-error text-center';
+          modalStatus.textContent = 'Vui lòng nhập đủ 6 số mã PIN Quản lý.';
+          modalStatus.hidden = false;
+        } else {
+          modalStatus.className = 'mb-3 px-3 py-2 rounded-md bg-sage-tint border border-sage-green/40 font-label text-label-sm text-sage-dark text-center';
+          modalStatus.textContent = 'Đã duyệt hủy món (' + selectedReason + ') và ghi vào Nhật ký.';
+          modalStatus.hidden = false;
+        }
+      });
+
+      document.getElementById('btn-cancel-modal').addEventListener('click', () => {
+        pin = '';
+        modalStatus.hidden = true;
+        renderDots();
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Chill Coffee — Đăng nhập (Mobile) -->
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chill Coffee — Đăng nhập (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F7F3EE',
+        'pure-white': '#FFFFFF',
+        'roasted-coffee': '#5C3A21',
+        'sage-green': '#5B7F5E',
+        'deep-espresso': '#2C1E16',
+        'coffee-tint': '#FFEDE4',
+        'coffee-soft': '#F1DFD5',
+        'coffee-border': '#D4C3B9',
+        'coffee-muted': '#6D5A50',
+        'coffee-subtle': '#877368',
+        'espresso-surface': '#3D2D24',
+        'espresso-border': '#54433A',
+        'sage-tint': '#D3FBD3',
+        'sage-dark': '#2C4E31',
+        'sage-hover': '#436647',
+        'amber-warm': '#D97736',
+        'amber-tint': '#FFF1E6',
+        'amber-dark': '#8A4516',
+        'kds-bg': '#1C1613',
+        'kds-card': '#2A211C',
+        'kds-surface': '#382C25',
+        'kds-border': '#4A3B32',
+        'kds-text': '#F7F3EE',
+        'kds-muted': '#C7B8AE',
+        'kds-amber': '#F59E0B',
+        'kds-red': '#B91C1C',
+        'error': '#BA1A1A',
+        'error-tint': '#FFDAD6',
+        'light-primary': '#5C3A21',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F3EE',
+        'light-on-surface': '#2C1E16',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-variant': '#6D5A50',
+        'light-outline': '#D4C3B9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-espresso font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto px-5 py-6 flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="space-y-5">
+      <!-- Top Brand Header -->
+      <header class="flex flex-col items-center text-center pt-1">
+        <div class="w-14 h-14 rounded-xl bg-roasted-coffee flex items-center justify-center shadow-sm mb-3">
+          <span class="material-symbols-outlined text-[28px] text-pure-white" style="font-variation-settings: &#39;FILL&#39; 1;">local_cafe</span>
+        </div>
+        <h1 class="font-headline text-headline-lg text-deep-espresso" data-design-text-token="headline-lg">Chill Coffee POS</h1>
+        <p class="font-body text-body-md text-coffee-muted mt-1" data-design-text-token="body-md">Cơ sở 1 • Chào buổi chiều</p>
+      </header>
+
+      <!-- Main White Rounded Card -->
+      <section class="bg-pure-white border border-coffee-border rounded-xl p-5 shadow-sm">
+        <!-- Segmented Toggle -->
+        <div class="bg-warm-cream border border-coffee-border rounded-lg p-1 grid grid-cols-2 gap-1 mb-4" role="tablist" aria-label="Phương thức đăng nhập">
+          <button type="button" id="tab-account" role="tab" aria-selected="true" class="h-10 rounded-sm bg-roasted-coffee text-pure-white font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-1.5" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+            <span>Tài khoản</span>
+          </button>
+          <button type="button" id="tab-pin" role="tab" aria-selected="false" class="h-10 rounded-sm text-coffee-muted hover:text-deep-espresso font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-1.5" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[18px]">dialpad</span>
+            <span>Mã PIN nhanh</span>
+          </button>
+        </div>
+
+        <!-- Account Mode View (active by default) -->
+        <div id="view-account">
+          <form id="mobile-login-form" class="space-y-3.5">
+            <!-- Phone or Email -->
+            <div>
+              <label for="account-input" class="block font-label text-label-md text-deep-espresso mb-1.5" data-design-text-token="label-md">Số điện thoại hoặc Email</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[20px] text-coffee-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">phone_iphone</span>
+                <input id="account-input" type="text" value="0909 888 999" placeholder="Nhập SĐT hoặc email..." class="w-full h-12 pl-11 pr-4 rounded-md bg-warm-cream border border-coffee-border text-deep-espresso font-body text-body-md focus:outline-none focus:border-roasted-coffee focus-visible:ring-2 focus-visible:ring-roasted-coffee">
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label for="password-input" class="block font-label text-label-md text-deep-espresso mb-1.5" data-design-text-token="label-md">Mật khẩu</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[20px] text-coffee-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">lock</span>
+                <input id="password-input" type="password" value="••••••••" placeholder="Nhập mật khẩu..." class="w-full h-12 pl-11 pr-11 rounded-md bg-warm-cream border border-coffee-border text-deep-espresso font-body text-body-md focus:outline-none focus:border-roasted-coffee focus-visible:ring-2 focus-visible:ring-roasted-coffee">
+                <button type="button" id="toggle-pwd" aria-label="Hiện mật khẩu" class="w-9 h-9 rounded-md absolute right-1.5 top-1/2 -translate-y-1/2 text-coffee-muted hover:text-deep-espresso flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Remember & Forgot row -->
+            <div class="flex items-center justify-between pt-0.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 accent-roasted-coffee rounded">
+                <span class="font-body text-body-sm text-deep-espresso" data-design-text-token="body-sm">Ghi nhớ đăng nhập</span>
+              </label>
+              <button type="button" id="btn-forgot" class="font-label text-label-sm text-roasted-coffee hover:underline" data-design-text-token="label-sm">Quên mật khẩu?</button>
+            </div>
+
+            <!-- Role Quick-Preview Pill -->
+            <div class="bg-warm-cream border border-coffee-border rounded-md p-3 flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-sage-tint text-sage-dark flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[16px]">verified_user</span>
+              </span>
+              <p class="font-body text-body-sm text-coffee-muted leading-snug" data-design-text-token="body-sm">
+                Hệ thống tự động mở đúng giao diện theo vai trò (Chạy bàn / Pha chế / Chủ quán)
+              </p>
+            </div>
+
+            <!-- Feedback banner (hidden by default) -->
+            <div id="login-feedback" hidden class="px-3 py-2 rounded-md bg-sage-tint border border-sage-green/40 font-label text-label-sm text-sage-dark text-center" data-design-text-token="label-sm">
+              Đăng nhập thành công! Đang mở giao diện...
+            </div>
+
+            <!-- Full-width Primary CTA Button (52px height) -->
+            <button type="submit" class="w-full h-[52px] rounded-md bg-roasted-coffee hover:bg-deep-espresso text-pure-white font-label text-label-lg transition-colors duration-state-change flex items-center justify-center gap-2" data-design-text-token="label-lg">
+              <span>Đăng nhập</span>
+              <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Quick PIN Mode View (hidden by default) -->
+        <div id="view-pin" hidden>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="font-label text-label-md text-deep-espresso" data-design-text-token="label-md">Nhập mã PIN nhân viên (6 số)</span>
+            <span id="mobile-pin-count" class="font-mono text-mono-sm text-coffee-muted" data-design-text-token="mono-sm">0 / 6</span>
+          </div>
+
+          <div class="bg-warm-cream border border-coffee-border rounded-md py-3 px-4 flex items-center justify-center gap-3.5 mb-3.5" id="mobile-pin-dots">
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white"></span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mb-3">
+            <button type="button" data-key="1" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">1</button>
+            <button type="button" data-key="2" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">2</button>
+            <button type="button" data-key="3" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">3</button>
+            <button type="button" data-key="4" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">4</button>
+            <button type="button" data-key="5" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">5</button>
+            <button type="button" data-key="6" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">6</button>
+            <button type="button" data-key="7" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">7</button>
+            <button type="button" data-key="8" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">8</button>
+            <button type="button" data-key="9" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">9</button>
+            <button type="button" id="m-pin-clear" class="h-12 rounded-md bg-pure-white hover:bg-error-tint/50 border border-coffee-border font-label text-label-md text-coffee-muted" data-design-text-token="label-md">Xóa</button>
+            <button type="button" data-key="0" class="m-key h-12 rounded-md bg-warm-cream hover:bg-coffee-soft border border-coffee-border font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">0</button>
+            <button type="button" id="m-pin-back" aria-label="Xóa một số" class="h-12 rounded-md bg-pure-white hover:bg-coffee-soft border border-coffee-border text-deep-espresso flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">backspace</span>
+            </button>
+          </div>
+
+          <div id="m-pin-feedback" hidden class="px-3 py-2 rounded-md bg-sage-tint border border-sage-green/40 font-label text-label-sm text-sage-dark text-center" data-design-text-token="label-sm">
+            Xác thực PIN thành công!
+          </div>
+        </div>
+      </section>
+
+      <!-- Compact Secondary Biometric Option below card -->
+      <div class="flex justify-center">
+        <button type="button" id="btn-biometric" class="w-full h-12 rounded-full bg-pure-white hover:bg-coffee-soft border border-coffee-border px-5 flex items-center justify-center gap-2.5 text-deep-espresso transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-roasted-coffee">fingerprint</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Đăng nhập nhanh bằng Sinh trắc học</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Footer -->
+    <footer class="pt-4 flex items-center justify-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-sage-green shrink-0"></span>
+      <span class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Chill Coffee POS v1.0 • Đã kết nối</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const tabAccount = document.getElementById('tab-account');
+      const tabPin = document.getElementById('tab-pin');
+      const viewAccount = document.getElementById('view-account');
+      const viewPin = document.getElementById('view-pin');
+
+      function switchTab(mode) {
+        if (mode === 'account') {
+          viewAccount.hidden = false;
+          viewPin.hidden = true;
+          tabAccount.className = 'h-10 rounded-sm bg-roasted-coffee text-pure-white font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-1.5';
+          tabPin.className = 'h-10 rounded-sm text-coffee-muted hover:text-deep-espresso font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-1.5';
+          tabAccount.setAttribute('aria-selected', 'true');
+          tabPin.setAttribute('aria-selected', 'false');
+        } else {
+          viewAccount.hidden = true;
+          viewPin.hidden = false;
+          tabPin.className = 'h-10 rounded-sm bg-roasted-coffee text-pure-white font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-1.5';
+          tabAccount.className = 'h-10 rounded-sm text-coffee-muted hover:text-deep-espresso font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-1.5';
+          tabPin.setAttribute('aria-selected', 'true');
+          tabAccount.setAttribute('aria-selected', 'false');
+        }
+      }
+
+      tabAccount.addEventListener('click', () => switchTab('account'));
+      tabPin.addEventListener('click', () => switchTab('pin'));
+
+      const togglePwd = document.getElementById('toggle-pwd');
+      const pwdInput = document.getElementById('password-input');
+      togglePwd.addEventListener('click', () => {
+        const isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+        togglePwd.querySelector('span').textContent = isPwd ? 'visibility_off' : 'visibility';
+      });
+
+      const loginFeedback = document.getElementById('login-feedback');
+      document.getElementById('mobile-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        loginFeedback.textContent = 'Đăng nhập thành công! Đang mở giao diện...';
+        loginFeedback.hidden = false;
+      });
+
+      document.getElementById('btn-forgot').addEventListener('click', () => {
+        loginFeedback.textContent = 'Vui lòng liên hệ Quản lý cơ sở để đặt lại mật khẩu.';
+        loginFeedback.hidden = false;
+      });
+
+      document.getElementById('btn-biometric').addEventListener('click', () => {
+        switchTab('account');
+        loginFeedback.textContent = 'Đang xác thực FaceID / Vân tay...';
+        loginFeedback.hidden = false;
+      });
+
+      let mPin = '';
+      const mDots = document.querySelectorAll('#mobile-pin-dots .pin-dot');
+      const mCount = document.getElementById('mobile-pin-count');
+      const mPinFeedback = document.getElementById('m-pin-feedback');
+
+      function renderMobileDots() {
+        mDots.forEach((dot, idx) => {
+          dot.className = idx < mPin.length
+            ? 'pin-dot w-3.5 h-3.5 rounded-full bg-roasted-coffee'
+            : 'pin-dot w-3.5 h-3.5 rounded-full border-2 border-coffee-border bg-pure-white';
+        });
+        mCount.textContent = mPin.length + ' / 6';
+        mPinFeedback.hidden = mPin.length < 6;
+      }
+
+      document.querySelectorAll('.m-key').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (mPin.length < 6) {
+            mPin += btn.getAttribute('data-key');
+            renderMobileDots();
+          }
+        });
+      });
+
+      document.getElementById('m-pin-clear').addEventListener('click', () => {
+        mPin = '';
+        renderMobileDots();
+      });
+
+      document.getElementById('m-pin-back').addEventListener('click', () => {
+        if (mPin.length > 0) {
+          mPin = mPin.slice(0, -1);
+          renderMobileDots();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Chill Coffee — Đăng nhập & Đổi ca nhanh -->
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chill Coffee — Đăng nhập &amp; Đổi ca nhanh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F7F3EE',
+        'pure-white': '#FFFFFF',
+        'roasted-coffee': '#5C3A21',
+        'sage-green': '#5B7F5E',
+        'deep-espresso': '#2C1E16',
+        'coffee-tint': '#FFEDE4',
+        'coffee-soft': '#F1DFD5',
+        'coffee-border': '#D4C3B9',
+        'coffee-muted': '#6D5A50',
+        'coffee-subtle': '#877368',
+        'espresso-surface': '#3D2D24',
+        'espresso-border': '#54433A',
+        'sage-tint': '#D3FBD3',
+        'sage-dark': '#2C4E31',
+        'sage-hover': '#436647',
+        'amber-warm': '#D97736',
+        'amber-tint': '#FFF1E6',
+        'amber-dark': '#8A4516',
+        'kds-bg': '#1C1613',
+        'kds-card': '#2A211C',
+        'kds-surface': '#382C25',
+        'kds-border': '#4A3B32',
+        'kds-text': '#F7F3EE',
+        'kds-muted': '#C7B8AE',
+        'kds-amber': '#F59E0B',
+        'kds-red': '#B91C1C',
+        'error': '#BA1A1A',
+        'error-tint': '#FFDAD6',
+        'light-primary': '#5C3A21',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F3EE',
+        'light-on-surface': '#2C1E16',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-variant': '#6D5A50',
+        'light-outline': '#D4C3B9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-outlined.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #F7F3EE;
+      color: #2C1E16;
+    }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-espresso antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Brand Panel (45% width on desktop) -->
+    <aside class="relative w-full lg:w-[45%] bg-deep-espresso text-warm-cream flex flex-col justify-between p-8 xl:p-10 overflow-hidden shrink-0">
+      <!-- Subtle warm coffee photo overlay at bottom -->
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCzuu-LVFZScJd8ep84Yz0T1TgyVpfCXKaPG0ZMdCnuG04Qs34gUdY_3J7bdXmHR5CoIRIPNRG-0x3-kAqlZiSd4UGGePB4nJyBDm3wgThkYpfyXuei6vGm8LYmkrwJ1l59Ugeb0OeaAJOH3ESPgb4xV3Oc15uxoizcM702V_PS8WlZaEmB1ddFRwOkI_fHWFf0TvAASBSQJABJn3K34udhzv2uUMOiw8p5Crc1RjO1owFDttJOpQ" alt="Cà phê sữa đá Chill Coffee" class="w-full h-full object-cover object-center opacity-20">
+        <div class="absolute inset-0 bg-gradient-to-t from-deep-espresso via-deep-espresso/80 to-deep-espresso"></div>
+      </div>
+
+      <!-- Top Brand Header -->
+      <header class="relative z-10 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-roasted-coffee border border-espresso-border flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[26px] text-warm-cream">local_cafe</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-lg text-warm-cream" data-design-text-token="headline-lg">Chill Coffee</h1>
+          <p class="font-body text-body-md text-kds-muted mt-0.5" data-design-text-token="body-md">Hệ thống quản lý bán hàng POS</p>
+        </div>
+      </header>
+
+      <!-- Center Store Status Card -->
+      <div class="relative z-10 my-8 lg:my-0">
+        <div class="bg-espresso-surface/90 border border-espresso-border rounded-xl p-6 xl:p-7 space-y-5">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="font-label text-label-sm uppercase tracking-wider text-kds-muted block mb-1.5" data-design-text-token="label-sm">Chi nhánh đang hoạt động</span>
+              <h2 class="font-headline text-headline-md text-warm-cream" data-design-text-token="headline-md">Chill Coffee — Cơ sở 1 (Trung tâm)</h2>
+            </div>
+            <div class="w-10 h-10 rounded-lg bg-deep-espresso border border-espresso-border flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-kds-amber">storefront</span>
+            </div>
+          </div>
+
+          <div class="h-px bg-espresso-border"></div>
+
+          <div class="space-y-3.5">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px] text-kds-muted shrink-0">schedule</span>
+              <span id="live-clock" class="font-title text-title-md text-warm-cream" data-design-text-token="title-md">16:30 • Thứ 7, 19/12/2026</span>
+            </div>
+
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-sage-dark border border-sage-green/50">
+              <span class="w-2.5 h-2.5 rounded-full bg-sage-tint shrink-0"></span>
+              <span class="font-label text-label-md text-sage-tint" data-design-text-token="label-md">Ca chiều đang mở • 7 bàn đang phục vụ</span>
+            </div>
+          </div>
+
+          <div class="pt-1 flex items-center justify-between text-kds-muted border-t border-espresso-border/70">
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Thiết bị: Quầy thu ngân 01</span>
+            <span class="font-mono text-mono-sm text-kds-muted" data-design-text-token="mono-sm">POS v2.4</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Connection Status -->
+      <footer class="relative z-10 flex items-center justify-between gap-4 pt-4 border-t border-espresso-border/70">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-sage-tint shrink-0"></span>
+          <span class="font-body text-body-sm text-kds-muted" data-design-text-token="body-sm">Máy chủ: Đã kết nối • Máy in K80: Sẵn sàng</span>
+        </div>
+      </footer>
+    </aside>
+
+    <!-- Right Login Panel (55% width on desktop) -->
+    <main class="w-full lg:w-[55%] bg-warm-cream flex items-center justify-center p-6 xl:p-10">
+      <section class="w-full max-w-[540px] bg-pure-white border border-coffee-border rounded-xl p-6 xl:p-7 shadow-sm">
+        <!-- Segmented Mode Tabs -->
+        <div class="bg-warm-cream border border-coffee-border rounded-lg p-1 grid grid-cols-2 gap-1 mb-5" role="tablist" aria-label="Chế độ đăng nhập">
+          <button type="button" id="tab-pin" role="tab" aria-selected="true" class="h-10 rounded-sm bg-roasted-coffee text-pure-white font-label text-label-lg transition-colors duration-state-change flex items-center justify-center gap-2" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]">dialpad</span>
+            <span>Đăng nhập nhanh (Mã PIN)</span>
+          </button>
+          <button type="button" id="tab-manager" role="tab" aria-selected="false" class="h-10 rounded-sm text-coffee-muted hover:text-deep-espresso font-label text-label-lg transition-colors duration-state-change flex items-center justify-center gap-2" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+            <span>Tài khoản Quản lý</span>
+          </button>
+        </div>
+
+        <!-- PIN Quick Switch View -->
+        <div id="view-pin">
+          <!-- Section 1: Chọn nhân viên -->
+          <div class="mb-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Chọn nhân viên</h2>
+              <span id="selected-staff-badge" class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Đang chọn: Nguyễn Minh Anh</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5" id="staff-grid">
+              <!-- Staff 1 (Selected by default) -->
+              <button type="button" data-staff-name="Nguyễn Minh Anh" data-staff-role="Thu ngân" class="staff-card relative flex items-center gap-3 p-3 rounded-md border-2 border-roasted-coffee bg-coffee-tint/40 text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0akjw_HbXQJK4FoFrBpC0mISDqd3amHax-3f9Ig46OxZWJdsU63B40eAQSrPZKSyyliHVZCu35UtTRblf2Oxn4nlVDAPXqu-MGVwoU3toYTWauDCfc0wjJb-qT2-Xo-K1lkvLA2KL1NeGBOsWowJDO-QKwET_v9VRXL6YleKx69Doy7EPexkk2d5QOdiuUb8qmpCdc8bc5STFLvRk_n2OTiDsEaINPJn2Onb_fSQqQsLxFx8" alt="Nguyễn Minh Anh" class="w-10 h-10 rounded-full object-cover border border-coffee-border shrink-0">
+                <div class="min-w-0 flex-1">
+                  <div class="font-title text-title-md text-deep-espresso truncate" data-design-text-token="title-md">Nguyễn Minh Anh</div>
+                  <div class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Thu ngân</div>
+                </div>
+                <span class="staff-check material-symbols-outlined filled text-[20px] text-roasted-coffee shrink-0">check_circle</span>
+              </button>
+
+              <!-- Staff 2 -->
+              <button type="button" data-staff-name="Trần Quốc Bảo" data-staff-role="Thu ngân" class="staff-card relative flex items-center gap-3 p-3 rounded-md border border-coffee-border bg-pure-white hover:bg-warm-cream text-left transition-colors duration-state-change">
+                <div class="w-10 h-10 rounded-full bg-coffee-soft border border-coffee-border flex items-center justify-center shrink-0">
+                  <span class="font-title text-title-md text-roasted-coffee" data-design-text-token="title-md">QB</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-title text-title-md text-deep-espresso truncate" data-design-text-token="title-md">Trần Quốc Bảo</div>
+                  <div class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Thu ngân</div>
+                </div>
+                <span class="staff-check hidden material-symbols-outlined filled text-[20px] text-roasted-coffee shrink-0">check_circle</span>
+              </button>
+
+              <!-- Staff 3 -->
+              <button type="button" data-staff-name="Lê Hoàng Nam" data-staff-role="Pha chế" class="staff-card relative flex items-center gap-3 p-3 rounded-md border border-coffee-border bg-pure-white hover:bg-warm-cream text-left transition-colors duration-state-change">
+                <div class="w-10 h-10 rounded-full bg-sage-tint border border-sage-green/30 flex items-center justify-center shrink-0">
+                  <span class="font-title text-title-md text-sage-dark" data-design-text-token="title-md">HN</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-title text-title-md text-deep-espresso truncate" data-design-text-token="title-md">Lê Hoàng Nam</div>
+                  <div class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Pha chế</div>
+                </div>
+                <span class="staff-check hidden material-symbols-outlined filled text-[20px] text-roasted-coffee shrink-0">check_circle</span>
+              </button>
+
+              <!-- Staff 4 -->
+              <button type="button" data-staff-name="Chủ quán" data-staff-role="Quản trị" class="staff-card relative flex items-center gap-3 p-3 rounded-md border border-coffee-border bg-pure-white hover:bg-warm-cream text-left transition-colors duration-state-change">
+                <div class="w-10 h-10 rounded-full bg-amber-tint border border-amber-warm/40 flex items-center justify-center shrink-0">
+                  <span class="font-title text-title-md text-amber-dark" data-design-text-token="title-md">CQ</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-title text-title-md text-deep-espresso truncate" data-design-text-token="title-md">Chủ quán</div>
+                  <div class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Quản trị</div>
+                </div>
+                <span class="staff-check hidden material-symbols-outlined filled text-[20px] text-roasted-coffee shrink-0">check_circle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 2: Nhập mã PIN -->
+          <div class="mb-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Nhập mã PIN</h2>
+              <span id="pin-status-text" class="font-mono text-mono-sm text-coffee-muted" data-design-text-token="mono-sm">4 / 6 số</span>
+            </div>
+
+            <div class="bg-warm-cream border border-coffee-border rounded-lg py-3.5 px-4 flex items-center justify-center gap-4" id="pin-dots" aria-label="Mã PIN 6 số">
+              <span class="pin-dot w-4 h-4 rounded-full bg-roasted-coffee transition-colors duration-state-change"></span>
+              <span class="pin-dot w-4 h-4 rounded-full bg-roasted-coffee transition-colors duration-state-change"></span>
+              <span class="pin-dot w-4 h-4 rounded-full bg-roasted-coffee transition-colors duration-state-change"></span>
+              <span class="pin-dot w-4 h-4 rounded-full bg-roasted-coffee transition-colors duration-state-change"></span>
+              <span class="pin-dot w-4 h-4 rounded-full border-2 border-coffee-border bg-pure-white transition-colors duration-state-change"></span>
+              <span class="pin-dot w-4 h-4 rounded-full border-2 border-coffee-border bg-pure-white transition-colors duration-state-change"></span>
+            </div>
+          </div>
+
+          <!-- Section 3: Touch-friendly Numeric Keypad (3x4 grid, min 64x64px buttons) -->
+          <div class="grid grid-cols-3 gap-2.5 mb-5" id="keypad">
+            <button type="button" data-key="1" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">1</button>
+            <button type="button" data-key="2" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">2</button>
+            <button type="button" data-key="3" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">3</button>
+
+            <button type="button" data-key="4" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">4</button>
+            <button type="button" data-key="5" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">5</button>
+            <button type="button" data-key="6" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">6</button>
+
+            <button type="button" data-key="7" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">7</button>
+            <button type="button" data-key="8" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">8</button>
+            <button type="button" data-key="9" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">9</button>
+
+            <button type="button" id="btn-clear" class="min-h-[64px] rounded-md bg-pure-white hover:bg-error-tint/50 border border-coffee-border font-label text-label-lg text-coffee-muted hover:text-error transition-colors duration-state-change flex items-center justify-center" data-design-text-token="label-lg">Xóa hết</button>
+            <button type="button" data-key="0" class="keypad-btn min-h-[64px] rounded-md bg-warm-cream hover:bg-coffee-soft active:bg-coffee-tint border border-coffee-border font-headline text-headline-md text-deep-espresso transition-colors duration-state-change flex items-center justify-center" data-design-text-token="headline-md">0</button>
+            <button type="button" id="btn-backspace" aria-label="Xóa một số" class="min-h-[64px] rounded-md bg-pure-white hover:bg-coffee-soft border border-coffee-border text-deep-espresso transition-colors duration-state-change flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]">backspace</span>
+            </button>
+          </div>
+
+          <!-- Feedback Alert (hidden until 6 digits entered or forgot PIN clicked) -->
+          <div id="pin-feedback" hidden class="mb-4 px-4 py-2.5 rounded-md bg-sage-tint border border-sage-green/40 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined filled text-[18px] text-sage-dark">verified_user</span>
+              <span id="pin-feedback-msg" class="font-label text-label-md text-sage-dark" data-design-text-token="label-md">Xác thực thành công! Đang mở màn hình Bán hàng...</span>
+            </div>
+            <a href="../pos-sales/BanHangPOS.html" class="font-label text-label-sm text-sage-dark underline shrink-0" data-design-text-token="label-sm">Vào ngay</a>
+          </div>
+
+          <!-- Footer inside card -->
+          <div class="pt-3 border-t border-coffee-border/70 text-center space-y-1.5">
+            <p class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Nhập mã PIN 6 số để bắt đầu hoặc đổi nhanh ca bán hàng</p>
+            <button type="button" id="btn-forgot-pin" class="font-label text-label-md text-roasted-coffee hover:underline" data-design-text-token="label-md">Quên mã PIN? Liên hệ Quản lý</button>
+          </div>
+        </div>
+
+        <!-- Manager Account View (hidden by default) -->
+        <div id="view-manager" hidden>
+          <div class="mb-5">
+            <h2 class="font-headline text-headline-md text-deep-espresso" data-design-text-token="headline-md">Đăng nhập Quản lý</h2>
+            <p class="font-body text-body-md text-coffee-muted mt-1" data-design-text-token="body-md">Truy cập báo cáo doanh thu, kho nguyên liệu và thiết lập phân quyền.</p>
+          </div>
+
+          <form id="manager-form" class="space-y-4">
+            <div>
+              <label for="manager-email" class="block font-label text-label-md text-deep-espresso mb-1.5" data-design-text-token="label-md">Tên đăng nhập hoặc Email</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[20px] text-coffee-muted absolute left-3.5 top-1/2 -translate-y-1/2">person</span>
+                <input id="manager-email" type="text" value="quanly@chillcoffee.vn" placeholder="quanly@chillcoffee.vn" class="w-full h-12 pl-11 pr-4 rounded-md bg-warm-cream border border-coffee-border text-deep-espresso font-body text-body-md focus:outline-none focus:border-roasted-coffee focus-visible:ring-2 focus-visible:ring-roasted-coffee">
+              </div>
+            </div>
+
+            <div>
+              <label for="manager-password" class="block font-label text-label-md text-deep-espresso mb-1.5" data-design-text-token="label-md">Mật khẩu</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[20px] text-coffee-muted absolute left-3.5 top-1/2 -translate-y-1/2">lock</span>
+                <input id="manager-password" type="password" value="••••••••" placeholder="Nhập mật khẩu" class="w-full h-12 pl-11 pr-11 rounded-md bg-warm-cream border border-coffee-border text-deep-espresso font-body text-body-md focus:outline-none focus:border-roasted-coffee focus-visible:ring-2 focus-visible:ring-roasted-coffee">
+                <button type="button" id="toggle-password" aria-label="Hiện mật khẩu" class="absolute right-3 top-1/2 -translate-y-1/2 text-coffee-muted hover:text-deep-espresso">
+                  <span class="material-symbols-outlined text-[20px]">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 accent-roasted-coffee rounded">
+                <span class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Ghi nhớ thiết bị quầy này</span>
+              </label>
+              <button type="button" id="btn-back-to-pin" class="font-label text-label-sm text-roasted-coffee hover:underline" data-design-text-token="label-sm">Dùng mã PIN nhân viên</button>
+            </div>
+
+            <button type="submit" class="w-full h-12 rounded-md bg-roasted-coffee hover:bg-deep-espresso text-pure-white font-label text-label-lg transition-colors duration-state-change flex items-center justify-center gap-2 mt-2" data-design-text-token="label-lg">
+              <span>Đăng nhập Quản trị</span>
+              <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </button>
+          </form>
+
+          <div id="manager-feedback" hidden class="mt-4 px-4 py-2.5 rounded-md bg-sage-tint border border-sage-green/40 flex items-center justify-between gap-3">
+            <span class="font-label text-label-md text-sage-dark" data-design-text-token="label-md">Đăng nhập thành công! Đang chuyển đến Báo cáo doanh thu...</span>
+            <a href="../admin-reports/BaoCaoDoanhThu.html" class="font-label text-label-sm text-sage-dark underline shrink-0" data-design-text-token="label-sm">Mở ngay</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabPin = document.getElementById('tab-pin');
+      const tabManager = document.getElementById('tab-manager');
+      const viewPin = document.getElementById('view-pin');
+      const viewManager = document.getElementById('view-manager');
+
+      const staffCards = document.querySelectorAll('.staff-card');
+      const selectedStaffBadge = document.getElementById('selected-staff-badge');
+      const pinDots = document.querySelectorAll('#pin-dots .pin-dot');
+      const pinStatusText = document.getElementById('pin-status-text');
+      const pinFeedback = document.getElementById('pin-feedback');
+      const pinFeedbackMsg = document.getElementById('pin-feedback-msg');
+
+      let currentPin = '1234'; // 4 filled dots + 2 empty dots by default
+      let selectedStaff = 'Nguyễn Minh Anh';
+
+      function switchTab(mode) {
+        if (mode === 'pin') {
+          viewPin.hidden = false;
+          viewManager.hidden = true;
+          tabPin.className = 'h-10 rounded-sm bg-roasted-coffee text-pure-white font-label text-label-lg transition-colors duration-state-change flex items-center justify-center gap-2';
+          tabManager.className = 'h-10 rounded-sm text-coffee-muted hover:text-deep-espresso font-label text-label-lg transition-colors duration-state-change flex items-center justify-center gap-2';
+          tabPin.setAttribute('aria-selected', 'true');
+          tabManager.setAttribute('aria-selected', 'false');
+        } else {
+          viewPin.hidden = true;
+          viewManager.hidden = false;
+          tabManager.className = 'h-10 rounded-sm bg-roasted-coffee text-pure-white font-label text-label-lg transition-colors duration-state-change flex items-center justify-center gap-2';
+          tabPin.className = 'h-10 rounded-sm text-coffee-muted hover:text-deep-espresso font-label text-label-lg transition-colors duration-state-change flex items-center justify-center gap-2';
+          tabManager.setAttribute('aria-selected', 'true');
+          tabPin.setAttribute('aria-selected', 'false');
+        }
+      }
+
+      tabPin.addEventListener('click', () => switchTab('pin'));
+      tabManager.addEventListener('click', () => switchTab('manager'));
+      document.getElementById('btn-back-to-pin').addEventListener('click', () => switchTab('pin'));
+
+      function renderPinDots() {
+        pinDots.forEach((dot, idx) => {
+          if (idx < currentPin.length) {
+            dot.className = 'pin-dot w-4 h-4 rounded-full bg-roasted-coffee transition-colors duration-state-change';
+          } else {
+            dot.className = 'pin-dot w-4 h-4 rounded-full border-2 border-coffee-border bg-pure-white transition-colors duration-state-change';
+          }
+        });
+        pinStatusText.textContent = currentPin.length + ' / 6 số';
+        if (currentPin.length === 6) {
+          pinFeedbackMsg.textContent = 'Đã xác thực ' + selectedStaff + '! Sẵn sàng vào ca.';
+          pinFeedback.hidden = false;
+        } else {
+          pinFeedback.hidden = true;
+        }
+      }
+
+      staffCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          staffCards.forEach((c) => {
+            c.className = 'staff-card relative flex items-center gap-3 p-3 rounded-md border border-coffee-border bg-pure-white hover:bg-warm-cream text-left transition-colors duration-state-change';
+            c.querySelector('.staff-check').classList.add('hidden');
+          });
+          card.className = 'staff-card relative flex items-center gap-3 p-3 rounded-md border-2 border-roasted-coffee bg-coffee-tint/40 text-left transition-colors duration-state-change';
+          card.querySelector('.staff-check').classList.remove('hidden');
+          selectedStaff = card.getAttribute('data-staff-name');
+          selectedStaffBadge.textContent = 'Đang chọn: ' + selectedStaff;
+          currentPin = '';
+          renderPinDots();
+        });
+      });
+
+      document.querySelectorAll('.keypad-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (currentPin.length < 6) {
+            currentPin += btn.getAttribute('data-key');
+            renderPinDots();
+          }
+        });
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        currentPin = '';
+        renderPinDots();
+      });
+
+      document.getElementById('btn-backspace').addEventListener('click', () => {
+        if (currentPin.length > 0) {
+          currentPin = currentPin.slice(0, -1);
+          renderPinDots();
+        }
+      });
+
+      document.getElementById('btn-forgot-pin').addEventListener('click', () => {
+        pinFeedbackMsg.textContent = 'Vui lòng liên hệ Quản lý ca để cấp lại mã PIN 6 số.';
+        pinFeedback.hidden = false;
+      });
+
+      const togglePwd = document.getElementById('toggle-password');
+      const pwdInput = document.getElementById('manager-password');
+      togglePwd.addEventListener('click', () => {
+        const isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+        togglePwd.querySelector('span').textContent = isPwd ? 'visibility_off' : 'visibility';
+      });
+
+      document.getElementById('manager-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('manager-feedback').hidden = false;
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -5,6 +5,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
 import { KdsStatus } from '../types';
 import { formatElapsed } from '../utils/format';
@@ -40,6 +41,10 @@ export const KdsScreen: React.FC = () => {
         isDark ? 'bg-kds-bg text-kds-text' : 'bg-warm-cream text-deep-espresso'
       }`}
     >
+      <MobileSecondaryHeader
+        title="Pha chế (KDS)"
+        subtitle={`${counts.active} phiếu đang chờ pha`}
+      />
       {/* Header */}
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
