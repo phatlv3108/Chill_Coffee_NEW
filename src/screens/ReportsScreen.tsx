@@ -26,9 +26,81 @@ export const ReportsScreen: React.FC = () => {
   const [range, setRange] = useState<RangeKey>('7days');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const data = REPORT_DATASETS[range];
+  const baseData = REPORT_DATASETS[range];
+  const isCleared = Boolean(state.sampleDataCleared);
 
   const liveShiftRevenue = state.shift.cashRevenue + state.shift.qrCardRevenue;
+  const completedRevenue = useMemo(
+    () => state.completedOrders.reduce((s, o) => s + o.total, 0),
+    [state.completedOrders]
+  );
+
+  const data = useMemo(() => {
+    if (!isCleared) return baseData;
+    const revenue = Math.max(completedRevenue, liveShiftRevenue);
+    const orderCount = state.completedOrders.length;
+    const cogs = Math.round(revenue * 0.35);
+    const grossProfit = revenue - cogs;
+    const vietqrAmt = state.completedOrders
+      .filter((o) => o.paymentMethod === 'vietqr')
+      .reduce((s, o) => s + o.total, 0);
+    const cashAmt = state.completedOrders
+      .filter((o) => o.paymentMethod === 'cash')
+      .reduce((s, o) => s + o.total, 0);
+    const cardAmt = state.completedOrders
+      .filter((o) => o.paymentMethod === 'card')
+      .reduce((s, o) => s + o.total, 0);
+    const sumPay = vietqrAmt + cashAmt + cardAmt;
+    const dineInOrders = state.completedOrders.filter((o) => o.channel === 'dine-in').length;
+    const takeawayOrders = orderCount - dineInOrders;
+
+    return {
+      ...baseData,
+      revenue,
+      revenueDelta: orderCount > 0 ? `${orderCount} đơn` : '0%',
+      grossProfit,
+      grossMargin: revenue > 0 ? '65%' : '0%',
+      orderCount,
+      avgOrder: orderCount > 0 ? formatVND(Math.round(revenue / orderCount)) : '0đ',
+      cogs,
+      cogsPercent: revenue > 0 ? '35%' : '0%',
+      peakNote: orderCount > 0 ? 'Dữ liệu thực tế trong phiên' : 'Chưa có đơn hàng nào được ghi nhận',
+      avgNote: `TB: ${orderCount > 0 ? formatVND(Math.round(revenue / orderCount)) : '0đ'}/đơn`,
+      bars: baseData.bars.map((bar) => ({
+        ...bar,
+        rev: 4,
+        profit: 3,
+        title: `${bar.label}: 0đ`,
+      })),
+      payMix: [
+        {
+          label: 'VietQR / Chuyển khoản',
+          amount: vietqrAmt,
+          pct: sumPay > 0 ? Math.round((vietqrAmt / sumPay) * 100) : 0,
+          colorClass: 'bg-roasted-coffee',
+        },
+        {
+          label: 'Tiền mặt',
+          amount: cashAmt,
+          pct: sumPay > 0 ? Math.round((cashAmt / sumPay) * 100) : 0,
+          colorClass: 'bg-sage-green',
+        },
+        {
+          label: 'Thẻ / Ví điện tử',
+          amount: cardAmt,
+          pct: sumPay > 0 ? Math.round((cardAmt / sumPay) * 100) : 0,
+          colorClass: 'bg-amber-warm',
+        },
+      ],
+      dineInPct: orderCount > 0 ? Math.round((dineInOrders / orderCount) * 100) : 0,
+      dineInOrders,
+      takeawayPct: orderCount > 0 ? Math.round((takeawayOrders / orderCount) * 100) : 0,
+      takeawayOrders,
+    };
+  }, [isCleared, baseData, completedRevenue, liveShiftRevenue, state.completedOrders]);
+
+  const topDrinks = useMemo(() => (isCleared ? [] : TOP_DRINKS), [isCleared]);
+
   const shiftVariance = useMemo(() => {
     const netFlow = state.shift.cashFlows.reduce((s, f) => s + (f.type === 'in' ? f.amount : -f.amount), 0);
     const systemCash = state.shift.openingCash + state.shift.cashRevenue + netFlow;
@@ -49,7 +121,7 @@ export const ReportsScreen: React.FC = () => {
       ['Chi phí nguyên liệu COGS (VND)', String(data.cogs)],
       [],
       ['Món bán chạy', 'Số lượng', 'Doanh thu (VND)'],
-      ...TOP_DRINKS.map((d) => [d.name, String(d.qty), String(d.revenue)]),
+      ...topDrinks.map((d) => [d.name, String(d.qty), String(d.revenue)]),
     ];
     const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${v}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -292,35 +364,43 @@ export const ReportsScreen: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line-soft text-sm">
-                {TOP_DRINKS.map((drink) => (
-                  <tr key={drink.name}>
-                    <td className="py-3 pr-3">
-                      <div className="flex items-center gap-3">
-                        <SafeImage
-                          src={drink.img}
-                          alt={drink.name}
-                          className="w-10 h-10 rounded-xl object-cover shrink-0 border border-line-soft"
-                          fallbackLabel={drink.name}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-ink truncate">{drink.name}</p>
-                          <div className="h-1.5 w-28 rounded-full bg-surface-soft overflow-hidden mt-1">
-                            <div
-                              className="h-full rounded-full bg-roasted-coffee"
-                              style={{ width: `${drink.share}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono font-semibold text-ink tabular-nums">
-                      {drink.qty} ly
-                    </td>
-                    <td className="py-3 pl-3 text-right font-mono font-bold text-accent tabular-nums">
-                      {formatVND(drink.revenue)}
+                {topDrinks.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-10 text-center text-xs text-ink-subtle">
+                      Chưa có dữ liệu đồ uống bán ra. Hãy tạo đơn hàng đầu tiên tại màn hình POS.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  topDrinks.map((drink) => (
+                    <tr key={drink.name}>
+                      <td className="py-3 pr-3">
+                        <div className="flex items-center gap-3">
+                          <SafeImage
+                            src={drink.img}
+                            alt={drink.name}
+                            className="w-10 h-10 rounded-xl object-cover shrink-0 border border-line-soft"
+                            fallbackLabel={drink.name}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-ink truncate">{drink.name}</p>
+                            <div className="h-1.5 w-28 rounded-full bg-surface-soft overflow-hidden mt-1">
+                              <div
+                                className="h-full rounded-full bg-roasted-coffee"
+                                style={{ width: `${drink.share}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono font-semibold text-ink tabular-nums">
+                        {drink.qty} ly
+                      </td>
+                      <td className="py-3 pl-3 text-right font-mono font-bold text-accent tabular-nums">
+                        {formatVND(drink.revenue)}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

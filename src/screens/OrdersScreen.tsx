@@ -26,8 +26,8 @@ export const OrdersScreen: React.FC = () => {
     setActiveScreen,
     openOrderCheckout,
     reprintOrderBill,
+    deleteOrder,
     requestVoidWithPin,
-    pushToast,
   } = useApp();
 
   const [statusFilter, setStatusFilter] = useState<OrderStatusFilter>('all');
@@ -57,8 +57,8 @@ export const OrdersScreen: React.FC = () => {
       orderNumber: order.orderNumber,
       amount: order.total,
       staffName: currentUser?.name ?? state.shift.cashierName,
-      onApproved: () => {
-        pushToast(`Đã duyệt hủy đơn ${order.orderNumber} theo yêu cầu Quản lý`, 'warning');
+      onApproved: (reason) => {
+        deleteOrder(order.id, reason || 'Hủy đơn theo phê duyệt Quản lý');
       },
     });
   };

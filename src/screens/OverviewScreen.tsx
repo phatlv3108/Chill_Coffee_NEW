@@ -47,10 +47,65 @@ export const OverviewScreen: React.FC = () => {
   const { state, currentUser, setActiveScreen, isDark, toggleTheme, logoutToSwitchShift } = useApp();
   const [range, setRange] = useState<OverviewRange>('today');
 
-  const ds = OVERVIEW_DATASETS[range];
+  const baseDs = OVERVIEW_DATASETS[range];
   const sessionAddedRevenue = state.completedOrders.reduce((s, o) => s + o.total, 0);
-  const displayRevenue = range === 'today' ? ds.revenue + sessionAddedRevenue : ds.revenue;
-  const displayOrders = range === 'today' ? ds.orders + state.completedOrders.length : ds.orders;
+  const completedCount = state.completedOrders.length;
+  const isCleared = Boolean(state.sampleDataCleared);
+
+  const liveCash = state.shift.cashRevenue;
+  const liveQr = state.shift.qrCardRevenue;
+  const liveTotal = Math.max(sessionAddedRevenue, liveCash + liveQr);
+  const vietqrCompleted = state.completedOrders
+    .filter((o) => o.paymentMethod === 'vietqr')
+    .reduce((s, o) => s + o.total, 0);
+  const cardCompleted = state.completedOrders
+    .filter((o) => o.paymentMethod === 'card')
+    .reduce((s, o) => s + o.total, 0);
+  const cashCompleted = state.completedOrders
+    .filter((o) => o.paymentMethod === 'cash')
+    .reduce((s, o) => s + o.total, 0);
+  const paySum = vietqrCompleted + cardCompleted + cashCompleted;
+
+  const ds = isCleared
+    ? {
+        label: baseDs.label,
+        revenue: liveTotal,
+        orders: completedCount,
+        delta: completedCount > 0 ? `${completedCount} đơn thực tế` : 'Chưa có giao dịch',
+        avgTicket: completedCount > 0 ? formatVND(Math.round(liveTotal / completedCount)) : '0đ',
+        grossProfit: Math.round(liveTotal * 0.65),
+        hourlyBars: baseDs.hourlyBars.map((bar) => ({
+          ...bar,
+          value: '0',
+          pct: 4,
+          peak: false,
+        })),
+        payMix:
+          paySum > 0
+            ? {
+                vietqr: Math.round((vietqrCompleted / paySum) * 100),
+                cash: Math.round((cashCompleted / paySum) * 100),
+                card: Math.max(
+                  0,
+                  100 -
+                    Math.round((vietqrCompleted / paySum) * 100) -
+                    Math.round((cashCompleted / paySum) * 100)
+                ),
+              }
+            : { vietqr: 0, cash: 0, card: 0 },
+      }
+    : baseDs;
+
+  const displayRevenue = isCleared
+    ? ds.revenue
+    : range === 'today'
+      ? baseDs.revenue + sessionAddedRevenue
+      : baseDs.revenue;
+  const displayOrders = isCleared
+    ? ds.orders
+    : range === 'today'
+      ? baseDs.orders + completedCount
+      : baseDs.orders;
   const lowStockItems = state.inventory.filter((i) => i.stock <= i.minThreshold);
   const recentAudit = state.auditLogs.slice(0, 4);
 
@@ -188,7 +243,11 @@ export const OverviewScreen: React.FC = () => {
                 <h2 className="font-headline text-base font-bold text-ink">
                   Doanh thu theo khung giờ
                 </h2>
-                <p className="text-xs text-ink-muted">Cao điểm 09:00 – 10:00 &amp; 15:00</p>
+                <p className="text-xs text-ink-muted">
+                  {isCleared && displayOrders === 0
+                    ? 'Chưa có dữ liệu giao dịch'
+                    : 'Cao điểm 09:00 – 10:00 & 15:00'}
+                </p>
               </div>
               <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-surface-soft text-ink-muted">
                 7h – 22h

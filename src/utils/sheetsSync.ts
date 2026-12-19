@@ -3,6 +3,7 @@ import {
   CafeTable,
   CompletedOrder,
   Customer,
+  InventoryCategoryOption,
   InventoryItem,
   InventoryTransaction,
   KdsTicket,
@@ -33,6 +34,8 @@ export interface SyncablePosState {
   nextOrderSeq: number;
   pointsRate: number;
   pointRedeemValue: number;
+  inventoryCategories?: InventoryCategoryOption[];
+  sampleDataCleared?: boolean;
 }
 
 export interface SheetsSyncConfig {
@@ -302,6 +305,8 @@ export function buildSheetPayload(state: SyncablePosState): SheetTabPayload {
         pointRedeemValue: state.pointRedeemValue,
       }),
     ],
+    ['inventoryCategories', JSON.stringify(state.inventoryCategories ?? [])],
+    ['sampleDataCleared', String(Boolean(state.sampleDataCleared))],
     ['updatedAt', new Date().toISOString()],
   ];
 
@@ -340,7 +345,23 @@ export function parseSheetPayload(
 
   const next: SyncablePosState = { ...fallback };
 
-  if (Array.isArray(rawTables.Products) && rawTables.Products.length > 1) {
+  const metaMap = new Map<string, string>();
+  if (Array.isArray(rawTables.StateMeta) && rawTables.StateMeta.length > 1) {
+    for (const row of rawTables.StateMeta.slice(1)) {
+      if (Array.isArray(row) && typeof row[0] === 'string' && typeof row[1] === 'string') {
+        metaMap.set(row[0], row[1]);
+      }
+    }
+    if (metaMap.has('sampleDataCleared')) {
+      next.sampleDataCleared = metaMap.get('sampleDataCleared') === 'true';
+    }
+  }
+  const allowEmptyTabs = next.sampleDataCleared === true;
+
+  if (
+    Array.isArray(rawTables.Products) &&
+    (rawTables.Products.length > 1 || (allowEmptyTabs && rawTables.Products.length === 1))
+  ) {
     const parsedProducts: Product[] = rawTables.Products.slice(1)
       .filter((r) => Array.isArray(r) && r[0] && r[1])
       .map((r) => {
@@ -365,10 +386,13 @@ export function parseSheetPayload(
           recipeBySize: safeJsonParse(r[11], { S: [], M: [], L: [] }),
         };
       });
-    if (parsedProducts.length > 0) next.products = parsedProducts;
+    if (parsedProducts.length > 0 || allowEmptyTabs) next.products = parsedProducts;
   }
 
-  if (Array.isArray(rawTables.Orders) && rawTables.Orders.length > 1) {
+  if (
+    Array.isArray(rawTables.Orders) &&
+    (rawTables.Orders.length > 1 || (allowEmptyTabs && rawTables.Orders.length === 1))
+  ) {
     const parsedOrders: OrderRecord[] = rawTables.Orders.slice(1)
       .filter((r) => Array.isArray(r) && r[0] && r[1])
       .map((r) => ({
@@ -386,10 +410,13 @@ export function parseSheetPayload(
         customerName: r[11] ? unescapeSheetCell(r[11]) : undefined,
         itemsSummary: unescapeSheetCell(r[12]),
       }));
-    if (parsedOrders.length > 0) next.orders = parsedOrders;
+    if (parsedOrders.length > 0 || allowEmptyTabs) next.orders = parsedOrders;
   }
 
-  if (Array.isArray(rawTables.Inventory) && rawTables.Inventory.length > 1) {
+  if (
+    Array.isArray(rawTables.Inventory) &&
+    (rawTables.Inventory.length > 1 || (allowEmptyTabs && rawTables.Inventory.length === 1))
+  ) {
     const parsedInv: InventoryItem[] = rawTables.Inventory.slice(1)
       .filter((r) => Array.isArray(r) && r[0] && r[2])
       .map((r) => ({
@@ -404,10 +431,13 @@ export function parseSheetPayload(
         maxCapacity: toNum(r[8], 10),
         avgCost: toNum(r[9], 0),
       }));
-    if (parsedInv.length > 0) next.inventory = parsedInv;
+    if (parsedInv.length > 0 || allowEmptyTabs) next.inventory = parsedInv;
   }
 
-  if (Array.isArray(rawTables.Stocktake) && rawTables.Stocktake.length > 1) {
+  if (
+    Array.isArray(rawTables.Stocktake) &&
+    (rawTables.Stocktake.length > 1 || (allowEmptyTabs && rawTables.Stocktake.length === 1))
+  ) {
     const parsedSt: StocktakeItem[] = rawTables.Stocktake.slice(1)
       .filter((r) => Array.isArray(r) && r[0] && r[2])
       .map((r) => ({
@@ -424,10 +454,13 @@ export function parseSheetPayload(
         checked: toBool(r[10], false),
         reason: unescapeSheetCell(r[11]),
       }));
-    if (parsedSt.length > 0) next.stocktakeItems = parsedSt;
+    if (parsedSt.length > 0 || allowEmptyTabs) next.stocktakeItems = parsedSt;
   }
 
-  if (Array.isArray(rawTables.Customers) && rawTables.Customers.length > 1) {
+  if (
+    Array.isArray(rawTables.Customers) &&
+    (rawTables.Customers.length > 1 || (allowEmptyTabs && rawTables.Customers.length === 1))
+  ) {
     const parsedCust: Customer[] = rawTables.Customers.slice(1)
       .filter((r) => Array.isArray(r) && r[0] && r[1])
       .map((r) => ({
@@ -442,10 +475,13 @@ export function parseSheetPayload(
         favorites: safeJsonParse(r[8], []),
         orders: safeJsonParse(r[9], []),
       }));
-    if (parsedCust.length > 0) next.customers = parsedCust;
+    if (parsedCust.length > 0 || allowEmptyTabs) next.customers = parsedCust;
   }
 
-  if (Array.isArray(rawTables.Promotions) && rawTables.Promotions.length > 1) {
+  if (
+    Array.isArray(rawTables.Promotions) &&
+    (rawTables.Promotions.length > 1 || (allowEmptyTabs && rawTables.Promotions.length === 1))
+  ) {
     const parsedPromos: Promotion[] = rawTables.Promotions.slice(1)
       .filter((r) => Array.isArray(r) && r[0] && r[3])
       .map((r) => {
@@ -479,10 +515,13 @@ export function parseSheetPayload(
           nonStackable: flags.nonStackable ?? true,
         };
       });
-    if (parsedPromos.length > 0) next.promotions = parsedPromos;
+    if (parsedPromos.length > 0 || allowEmptyTabs) next.promotions = parsedPromos;
   }
 
-  if (Array.isArray(rawTables.AuditLogs) && rawTables.AuditLogs.length > 1) {
+  if (
+    Array.isArray(rawTables.AuditLogs) &&
+    (rawTables.AuditLogs.length > 1 || (allowEmptyTabs && rawTables.AuditLogs.length === 1))
+  ) {
     const parsedAudit: AuditLogEntry[] = rawTables.AuditLogs.slice(1)
       .filter((r) => Array.isArray(r) && r[0])
       .map((r) => ({
@@ -497,16 +536,10 @@ export function parseSheetPayload(
         reason: unescapeSheetCell(r[8] || ''),
         severity: (String(r[9]) as AuditLogEntry['severity']) || 'low',
       }));
-    if (parsedAudit.length > 0) next.auditLogs = parsedAudit;
+    if (parsedAudit.length > 0 || allowEmptyTabs) next.auditLogs = parsedAudit;
   }
 
-  if (Array.isArray(rawTables.StateMeta) && rawTables.StateMeta.length > 1) {
-    const metaMap = new Map<string, string>();
-    for (const row of rawTables.StateMeta.slice(1)) {
-      if (Array.isArray(row) && typeof row[0] === 'string' && typeof row[1] === 'string') {
-        metaMap.set(row[0], row[1]);
-      }
-    }
+  if (metaMap.size > 0) {
     const tables = safeJsonParse<CafeTable[] | null>(metaMap.get('tables'), null);
     if (Array.isArray(tables) && tables.length > 0) next.tables = tables;
 
@@ -537,6 +570,16 @@ export function parseSheetPayload(
       if (typeof counters.nextOrderSeq === 'number') next.nextOrderSeq = counters.nextOrderSeq;
       if (typeof counters.pointsRate === 'number') next.pointsRate = counters.pointsRate;
       if (typeof counters.pointRedeemValue === 'number') next.pointRedeemValue = counters.pointRedeemValue;
+    }
+
+    const invCategories = safeJsonParse<InventoryCategoryOption[] | null>(
+      metaMap.get('inventoryCategories'),
+      null
+    );
+    if (Array.isArray(invCategories) && invCategories.length > 0) {
+      next.inventoryCategories = invCategories.filter(
+        (c) => c && typeof c.id === 'string' && typeof c.label === 'string' && c.label.trim().length > 0
+      );
     }
   }
 

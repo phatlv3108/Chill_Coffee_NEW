@@ -1,5 +1,6 @@
 import { CheckCircle2, Plus, Save, Search, Trash2, X } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
+import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../store/AppContext';
@@ -28,7 +29,8 @@ function calcCogs(ingredients: RecipeIngredient[]): number {
 }
 
 export const MenuRecipesScreen: React.FC = () => {
-  const { state, toggleProductAvailability, saveProduct, addNewProduct, pushToast } = useApp();
+  const { state, toggleProductAvailability, saveProduct, addNewProduct, deleteProduct, pushToast } = useApp();
+  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory>('all');
@@ -59,6 +61,9 @@ export const MenuRecipesScreen: React.FC = () => {
   useEffect(() => {
     if (selectedProduct) {
       setDraft(JSON.parse(JSON.stringify(selectedProduct)) as Product);
+      setIsDirty(false);
+    } else {
+      setDraft(null);
       setIsDirty(false);
     }
   }, [selectedProduct?.id]);
@@ -229,7 +234,12 @@ export const MenuRecipesScreen: React.FC = () => {
             <span className="text-xs text-ink-subtle">Trạng thái bán</span>
           </div>
           <div className="flex flex-col gap-2 max-h-[620px] overflow-y-auto pr-1">
-            {filteredProducts.map((product) => {
+            {filteredProducts.length === 0 ? (
+              <div className="py-10 px-4 text-center text-xs text-ink-subtle">
+                Chưa có món nào trong thực đơn. Nhấn &ldquo;Thêm món mới&rdquo; để bắt đầu.
+              </div>
+            ) : (
+            filteredProducts.map((product) => {
               const isSelected = product.id === draft?.id;
               const priceM = product.sizePrices.M;
               const cogsM = calcCogs(product.recipeBySize.M);
@@ -280,11 +290,12 @@ export const MenuRecipesScreen: React.FC = () => {
                   </button>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </section>
 
-        {draft && (
+        {draft ? (
           <section className="bg-surface rounded-2xl border border-line-soft p-5 shadow-sm flex flex-col gap-5">
             <div className="flex flex-col sm:flex-row sm:items-start gap-4 pb-4 border-b border-line-soft">
               <SafeImage src={draft.image} alt={draft.name} className="w-20 h-20 rounded-2xl object-cover shrink-0 border border-line-soft" fallbackLabel={draft.name} />
@@ -391,11 +402,36 @@ export const MenuRecipesScreen: React.FC = () => {
                   </span>
                 )}
               </div>
-              <button type="button" onClick={handleSave} className="inline-flex items-center justify-center gap-2 rounded-xl bg-sage-green px-5 py-2.5 text-sm font-semibold text-pure-white hover:bg-sage-hover transition-colors cursor-pointer shadow-sm">
-                <Save className="w-4 h-4" />
-                Lưu công thức
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(draft)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-error-bg border border-error/25 px-4 py-2.5 text-sm font-semibold text-error-fg hover:bg-error/15 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Xóa món
+                </button>
+                <button type="button" onClick={handleSave} className="inline-flex items-center justify-center gap-2 rounded-xl bg-sage-green px-5 py-2.5 text-sm font-semibold text-pure-white hover:bg-sage-hover transition-colors cursor-pointer shadow-sm">
+                  <Save className="w-4 h-4" />
+                  Lưu công thức
+                </button>
+              </div>
             </div>
+          </section>
+        ) : (
+          <section className="bg-surface rounded-2xl border border-line-soft p-10 shadow-sm flex flex-col items-center justify-center text-center gap-3">
+            <p className="font-headline text-base font-bold text-ink">Chưa có món nào được chọn</p>
+            <p className="text-xs text-ink-muted max-w-xs">
+              Thêm món mới vào thực đơn để thiết lập giá theo size và định lượng giá vốn nguyên liệu.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAddModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl bg-roasted-coffee px-4 py-2 text-xs font-semibold text-pure-white hover:bg-deep-espresso cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Thêm món mới
+            </button>
           </section>
         )}
       </div>
@@ -478,6 +514,19 @@ export const MenuRecipesScreen: React.FC = () => {
           </div>
         </div>
       )}
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Xóa món khỏi thực đơn"
+        itemName={deleteTarget?.name ?? ''}
+        description="Món này sẽ không còn hiển thị trên màn hình bán hàng POS."
+        onConfirm={() => {
+          if (deleteTarget) {
+            deleteProduct(deleteTarget.id);
+            if (selectedId === deleteTarget.id) setSelectedId('');
+          }
+        }}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

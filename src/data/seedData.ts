@@ -3,6 +3,7 @@ import {
   AuthUser,
   CafeTable,
   Customer,
+  InventoryCategoryOption,
   InventoryItem,
   InventoryTransaction,
   KdsTicket,
@@ -614,6 +615,13 @@ export const INITIAL_KDS_TICKETS: KdsTicket[] = [
       },
     ],
   },
+];
+
+export const DEFAULT_INVENTORY_CATEGORIES: InventoryCategoryOption[] = [
+  { id: 'coffee', label: 'Cà phê & Trà' },
+  { id: 'dairy', label: 'Sữa & Kem béo' },
+  { id: 'syrup', label: 'Siro & Topping' },
+  { id: 'packaging', label: 'Bao bì' },
 ];
 
 export const INITIAL_INVENTORY: InventoryItem[] = [

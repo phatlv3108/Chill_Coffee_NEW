@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AUTH_STAFF,
+  DEFAULT_INVENTORY_CATEGORIES,
   INITIAL_AUDIT_LOGS,
   INITIAL_CUSTOMERS,
   INITIAL_INV_TRANSACTIONS,
@@ -22,6 +23,7 @@ import {
   CartItem,
   CompletedOrder,
   Customer,
+  InventoryCategoryOption,
   InventoryItem,
   InventoryTransaction,
   KdsStatus,
@@ -47,6 +49,7 @@ import {
   getDefaultScreenForRole,
   validateManagerPin,
 } from '../utils/posLogic';
+import { buildClearedPosState, buildSeedPosState, ClearDataMode } from '../utils/dataReset';
 import {
   pingAppsScript,
   pullStateFromAppsScript,
@@ -74,6 +77,8 @@ interface PersistedState {
   nextOrderSeq: number;
   pointsRate: number;
   pointRedeemValue: number;
+  inventoryCategories: InventoryCategoryOption[];
+  sampleDataCleared: boolean;
 }
 
 const STORAGE_KEY = 'chill-coffee-pos-state-v1';
@@ -128,6 +133,11 @@ function loadInitialState(): PersistedState {
           nextOrderSeq: parsed.nextOrderSeq ?? 131,
           pointsRate: parsed.pointsRate ?? 2500,
           pointRedeemValue: parsed.pointRedeemValue ?? 100,
+          inventoryCategories:
+            Array.isArray(parsed.inventoryCategories) && parsed.inventoryCategories.length > 0
+              ? parsed.inventoryCategories
+              : DEFAULT_INVENTORY_CATEGORIES,
+          sampleDataCleared: Boolean(parsed.sampleDataCleared),
         };
       }
     }
@@ -152,6 +162,8 @@ function loadInitialState(): PersistedState {
     nextOrderSeq: 131,
     pointsRate: 2500,
     pointRedeemValue: 100,
+    inventoryCategories: DEFAULT_INVENTORY_CATEGORIES,
+    sampleDataCleared: false,
   };
 }
 
@@ -214,10 +226,17 @@ interface AppContextValue {
   completeCheckout: (method: 'cash' | 'vietqr' | 'card', printBill: boolean, printStickers: boolean) => void;
   openOrderCheckout: (orderId: string) => void;
   reprintOrderBill: (orderId: string) => void;
+  deleteOrder: (orderId: string, reason?: string) => void;
   updateStocktakeCount: (itemId: string, actual: number) => void;
   updateStocktakeReason: (itemId: string, reason: string) => void;
+  addStocktakeItem: (item: Omit<StocktakeItem, 'id'>, alsoAddToInventory?: boolean) => StocktakeItem;
+  updateStocktakeItem: (item: StocktakeItem) => void;
+  deleteStocktakeItem: (itemId: string) => void;
   submitStocktakeReport: () => void;
   openTableInPos: (tableId: string) => void;
+  addTable: (table: Pick<CafeTable, 'name' | 'area' | 'seats' | 'shape'>) => CafeTable;
+  updateTable: (tableId: string, patch: Pick<CafeTable, 'name' | 'area' | 'seats' | 'shape'>) => void;
+  deleteTable: (tableId: string) => boolean;
   transferTable: (fromId: string, toId: string) => void;
   mergeTables: (fromId: string, intoId: string) => void;
   toggleKdsItemChecked: (ticketId: string, itemId: string) => void;
@@ -226,21 +245,37 @@ interface AppContextValue {
   toggleProductAvailability: (productId: string) => void;
   saveProduct: (product: Product) => void;
   addNewProduct: (name: string, category: Product['category'], price: number) => Product;
+  deleteProduct: (productId: string) => void;
   adjustInventory: (itemId: string, type: InventoryTransaction['type'], qtyValue: number, note: string) => void;
+  addInventoryItem: (item: Omit<InventoryItem, 'id'>, alsoAddToStocktake?: boolean) => InventoryItem;
+  updateInventoryItem: (item: InventoryItem) => void;
+  deleteInventoryItem: (itemId: string) => void;
+  addInventoryCategory: (label: string) => InventoryCategoryOption | null;
+  updateInventoryCategory: (id: string, label: string) => boolean;
+  deleteInventoryCategory: (id: string) => boolean;
   addCustomer: (name: string, phone: string) => Customer;
+  updateCustomer: (customerId: string, patch: Pick<Customer, 'name' | 'phone' | 'tier'>) => void;
+  deleteCustomer: (customerId: string) => void;
   adjustCustomerPoints: (customerId: string, delta: number, reason: string) => void;
   updatePointsConfig: (earnRate: number, redeemValue: number) => void;
   giftVoucherToCustomer: (customerId: string, code: string) => void;
   togglePromotion: (promoId: string) => void;
   togglePromotionFlag: (promoId: string, key: 'applyDineInTakeaway' | 'limitPerOrder' | 'nonStackable') => void;
   createPromotion: (promo: Omit<Promotion, 'id' | 'usedCount'>) => void;
+  updatePromotion: (promo: Promotion) => void;
+  deletePromotion: (promoId: string) => void;
   setDenominationCount: (denom: number, count: number) => void;
   setShiftVarianceNote: (note: string) => void;
   addCashFlow: (type: 'in' | 'out', amount: number, title: string) => void;
+  updateCashFlow: (flowId: string, patch: { type: 'in' | 'out'; amount: number; title: string }) => void;
+  deleteCashFlow: (flowId: string) => void;
   closeCurrentShift: () => boolean;
   reopenShift: (cashierName: string, openingCash: number) => void;
   togglePermission: (permId: string, role: 'manager' | 'cashier' | 'barista' | 'quickCashier') => void;
   toggleStaffActive: (staffId: string) => void;
+  addStaffMember: (member: Omit<StaffMember, 'id'>) => StaffMember;
+  updateStaffMember: (member: StaffMember) => void;
+  deleteStaffMember: (staffId: string) => void;
   logAudit: (entry: Omit<AuditLogEntry, 'id' | 'time' | 'dateGroup'>) => void;
   state: PersistedState;
   sheetsConfig: SheetsSyncConfig;
@@ -253,6 +288,8 @@ interface AppContextValue {
   pushToGoogleSheets: (silent?: boolean) => Promise<boolean>;
   pullFromGoogleSheets: () => Promise<boolean>;
   disconnectSheets: () => void;
+  clearSampleData: (mode: ClearDataMode, alsoPushSheets?: boolean) => Promise<void>;
+  restoreSampleData: () => void;
   toasts: ToastMessage[];
   dismissToast: (id: string) => void;
   pushToast: (text: string, tone?: ToastMessage['tone']) => void;
@@ -1040,6 +1077,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [pushToast]
   );
 
+  const deleteProduct = useCallback(
+    (productId: string) => {
+      const target = stateRef.current.products.find((p) => p.id === productId);
+      setState((prev) => ({
+        ...prev,
+        products: prev.products.filter((p) => p.id !== productId),
+      }));
+      if (customizeProduct?.id === productId) setCustomizeProduct(null);
+      if (target) pushToast(`Đã xóa món "${target.name}" khỏi thực đơn`, 'warning');
+    },
+    [customizeProduct, pushToast]
+  );
+
   const adjustInventory = useCallback(
     (itemId: string, type: InventoryTransaction['type'], qtyValue: number, note: string) => {
       const target = state.inventory.find((i) => i.id === itemId);
@@ -1057,6 +1107,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setState((prev) => ({
         ...prev,
         inventory: prev.inventory.map((i) => (i.id === itemId ? { ...i, stock: newStock } : i)),
+        stocktakeItems: prev.stocktakeItems.map((s) =>
+          s.inventoryId === itemId ? { ...s, expected: newStock, actual: newStock } : s
+        ),
         invTransactions: [
           {
             id: makeId('itx'),
@@ -1075,6 +1128,354 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       pushToast(`${code}: Đã cập nhật ${target.name} (${newStock} ${target.unit})`, type === 'waste' ? 'warning' : 'success');
     },
     [state.inventory, pushToast]
+  );
+
+  const addInventoryItem = useCallback(
+    (item: Omit<InventoryItem, 'id'>, alsoAddToStocktake = true): InventoryItem => {
+      const catLabel =
+        stateRef.current.inventoryCategories.find((c) => c.id === item.category)?.label ??
+        item.categoryLabel ??
+        'Khác';
+      const created: InventoryItem = {
+        ...item,
+        id: makeId('inv'),
+        code: item.code.trim().toUpperCase() || `NL-${String(stateRef.current.inventory.length + 1).padStart(3, '0')}`,
+        name: item.name.trim(),
+        categoryLabel: catLabel,
+        unit: item.unit.trim() || 'cái',
+        stock: Math.max(0, Number(item.stock) || 0),
+        minThreshold: Math.max(0, Number(item.minThreshold) || 0),
+        maxCapacity: Math.max(1, Number(item.maxCapacity) || Math.max(10, Number(item.stock) || 10)),
+        avgCost: Math.max(0, Number(item.avgCost) || 0),
+      };
+      const linkedStocktake: StocktakeItem = {
+        id: makeId('st'),
+        inventoryId: created.id,
+        name: created.name,
+        category: created.category,
+        urgent: created.stock <= created.minThreshold,
+        expected: created.stock,
+        actual: created.stock,
+        step: created.unit === 'kg' || created.unit === 'lít' ? 0.5 : 1,
+        unit: created.unit,
+        unitCost: created.avgCost,
+        checked: false,
+        reason: '',
+      };
+      setState((prev) => ({
+        ...prev,
+        inventory: [created, ...prev.inventory],
+        stocktakeItems: alsoAddToStocktake ? [linkedStocktake, ...prev.stocktakeItems] : prev.stocktakeItems,
+      }));
+      pushToast(
+        alsoAddToStocktake
+          ? `Đã thêm nguyên liệu "${created.name}" vào Kho & Kiểm kho`
+          : `Đã thêm nguyên liệu "${created.name}" vào Kho`,
+        'success'
+      );
+      return created;
+    },
+    [pushToast]
+  );
+
+  const updateInventoryItem = useCallback(
+    (item: InventoryItem) => {
+      const catLabel =
+        stateRef.current.inventoryCategories.find((c) => c.id === item.category)?.label ??
+        item.categoryLabel ??
+        'Khác';
+      const normalizedItem: InventoryItem = { ...item, categoryLabel: catLabel };
+      setState((prev) => ({
+        ...prev,
+        inventory: prev.inventory.map((i) => (i.id === item.id ? normalizedItem : i)),
+        stocktakeItems: prev.stocktakeItems.map((s) =>
+          s.inventoryId === item.id
+            ? {
+                ...s,
+                name: normalizedItem.name,
+                category: normalizedItem.category,
+                unit: normalizedItem.unit,
+                unitCost: normalizedItem.avgCost,
+                expected: normalizedItem.stock,
+                urgent: normalizedItem.stock <= normalizedItem.minThreshold,
+              }
+            : s
+        ),
+      }));
+      pushToast(`Đã cập nhật nguyên liệu "${item.name}"`, 'success');
+    },
+    [pushToast]
+  );
+
+  const deleteInventoryItem = useCallback(
+    (itemId: string) => {
+      const target = stateRef.current.inventory.find((i) => i.id === itemId);
+      setState((prev) => ({
+        ...prev,
+        inventory: prev.inventory.filter((i) => i.id !== itemId),
+        stocktakeItems: prev.stocktakeItems.filter((s) => s.inventoryId !== itemId),
+      }));
+      if (target) pushToast(`Đã xóa nguyên liệu "${target.name}"`, 'warning');
+    },
+    [pushToast]
+  );
+
+  const addInventoryCategory = useCallback(
+    (rawLabel: string): InventoryCategoryOption | null => {
+      const label = rawLabel.trim();
+      if (!label) {
+        pushToast('Vui lòng nhập tên nhóm hàng', 'warning');
+        return null;
+      }
+      const existing = stateRef.current.inventoryCategories.find(
+        (c) => c.label.trim().toLowerCase() === label.toLowerCase()
+      );
+      if (existing) {
+        pushToast(`Nhóm hàng "${existing.label}" đã tồn tại`, 'info');
+        return existing;
+      }
+      const created: InventoryCategoryOption = {
+        id: makeId('cat'),
+        label,
+      };
+      setState((prev) => ({
+        ...prev,
+        inventoryCategories: [...prev.inventoryCategories, created],
+      }));
+      pushToast(`Đã thêm nhóm hàng "${created.label}"`, 'success');
+      return created;
+    },
+    [pushToast]
+  );
+
+  const updateInventoryCategory = useCallback(
+    (id: string, rawLabel: string): boolean => {
+      const label = rawLabel.trim();
+      if (!label) {
+        pushToast('Tên nhóm hàng không được để trống', 'warning');
+        return false;
+      }
+      const duplicate = stateRef.current.inventoryCategories.find(
+        (c) => c.id !== id && c.label.trim().toLowerCase() === label.toLowerCase()
+      );
+      if (duplicate) {
+        pushToast(`Nhóm hàng "${duplicate.label}" đã tồn tại`, 'warning');
+        return false;
+      }
+      setState((prev) => ({
+        ...prev,
+        inventoryCategories: prev.inventoryCategories.map((c) =>
+          c.id === id ? { ...c, label } : c
+        ),
+        inventory: prev.inventory.map((i) =>
+          i.category === id ? { ...i, categoryLabel: label } : i
+        ),
+      }));
+      pushToast(`Đã đổi tên nhóm hàng thành "${label}"`, 'success');
+      return true;
+    },
+    [pushToast]
+  );
+
+  const deleteInventoryCategory = useCallback(
+    (id: string): boolean => {
+      if (stateRef.current.inventoryCategories.length <= 1) {
+        pushToast('Cần giữ lại ít nhất 1 nhóm hàng', 'warning');
+        return false;
+      }
+      const target = stateRef.current.inventoryCategories.find((c) => c.id === id);
+      if (!target) return false;
+      const usedInInv = stateRef.current.inventory.filter((i) => i.category === id).length;
+      const usedInSt = stateRef.current.stocktakeItems.filter((s) => s.category === id).length;
+      if (usedInInv > 0 || usedInSt > 0) {
+        pushToast(
+          `Không thể xóa "${target.label}" vì đang có ${usedInInv} mặt hàng kho & ${usedInSt} mục kiểm kho sử dụng`,
+          'warning'
+        );
+        return false;
+      }
+      setState((prev) => ({
+        ...prev,
+        inventoryCategories: prev.inventoryCategories.filter((c) => c.id !== id),
+      }));
+      pushToast(`Đã xóa nhóm hàng "${target.label}"`, 'warning');
+      return true;
+    },
+    [pushToast]
+  );
+
+  const addStocktakeItem = useCallback(
+    (item: Omit<StocktakeItem, 'id'>, alsoAddToInventory = true): StocktakeItem => {
+      let linkedInventoryId = item.inventoryId;
+      let nextInventory: InventoryItem | null = null;
+
+      if (alsoAddToInventory && !linkedInventoryId) {
+        linkedInventoryId = makeId('inv');
+        const categoryLabel =
+          stateRef.current.inventoryCategories.find((c) => c.id === item.category)?.label ?? 'Khác';
+        nextInventory = {
+          id: linkedInventoryId,
+          code: `NL-${String(stateRef.current.inventory.length + 1).padStart(3, '0')}`,
+          name: item.name.trim(),
+          category: item.category,
+          categoryLabel,
+          stock: Math.max(0, Number(item.expected) || 0),
+          unit: item.unit.trim() || 'cái',
+          minThreshold: Math.max(1, Math.round((Number(item.expected) || 5) * 0.3)),
+          maxCapacity: Math.max(10, Math.round((Number(item.expected) || 10) * 1.5)),
+          avgCost: Math.max(0, Number(item.unitCost) || 0),
+        };
+      }
+
+      const created: StocktakeItem = {
+        ...item,
+        id: makeId('st'),
+        inventoryId: linkedInventoryId,
+        name: item.name.trim(),
+        unit: item.unit.trim() || 'cái',
+        expected: Math.max(0, Number(item.expected) || 0),
+        actual: Math.max(0, Number(item.actual) || 0),
+        step: Math.max(0.1, Number(item.step) || 1),
+        unitCost: Math.max(0, Number(item.unitCost) || 0),
+        checked: false,
+        reason: item.reason.trim(),
+      };
+
+      setState((prev) => ({
+        ...prev,
+        stocktakeItems: [created, ...prev.stocktakeItems],
+        inventory: nextInventory ? [nextInventory, ...prev.inventory] : prev.inventory,
+      }));
+      pushToast(
+        nextInventory
+          ? `Đã thêm "${created.name}" vào Kiểm kho & đồng bộ Kho tổng`
+          : `Đã thêm "${created.name}" vào danh sách Kiểm kho`,
+        'success'
+      );
+      return created;
+    },
+    [pushToast]
+  );
+
+  const updateStocktakeItem = useCallback(
+    (item: StocktakeItem) => {
+      const catLabel =
+        stateRef.current.inventoryCategories.find((c) => c.id === item.category)?.label;
+      setState((prev) => ({
+        ...prev,
+        stocktakeItems: prev.stocktakeItems.map((s) => (s.id === item.id ? item : s)),
+        inventory: item.inventoryId
+          ? prev.inventory.map((i) =>
+              i.id === item.inventoryId
+                ? {
+                    ...i,
+                    name: item.name,
+                    category: item.category,
+                    categoryLabel: catLabel ?? i.categoryLabel,
+                    unit: item.unit,
+                    avgCost: item.unitCost,
+                  }
+                : i
+            )
+          : prev.inventory,
+      }));
+      pushToast(`Đã cập nhật mục kiểm kho "${item.name}"`, 'success');
+    },
+    [pushToast]
+  );
+
+  const deleteStocktakeItem = useCallback(
+    (itemId: string) => {
+      const target = stateRef.current.stocktakeItems.find((s) => s.id === itemId);
+      setState((prev) => ({
+        ...prev,
+        stocktakeItems: prev.stocktakeItems.filter((s) => s.id !== itemId),
+      }));
+      if (target) pushToast(`Đã xóa "${target.name}" khỏi danh sách kiểm kho`, 'warning');
+    },
+    [pushToast]
+  );
+
+  const addTable = useCallback(
+    (table: Pick<CafeTable, 'name' | 'area' | 'seats' | 'shape'>): CafeTable => {
+      const created: CafeTable = {
+        id: makeId('tbl'),
+        name: table.name.trim(),
+        area: table.area,
+        seats: Math.max(1, Math.round(table.seats) || 2),
+        shape: table.shape,
+        status: 'available',
+        items: [],
+      };
+      setState((prev) => ({ ...prev, tables: [...prev.tables, created] }));
+      pushToast(`Đã thêm ${created.name} (${created.seats} chỗ)`, 'success');
+      return created;
+    },
+    [pushToast]
+  );
+
+  const updateTable = useCallback(
+    (tableId: string, patch: Pick<CafeTable, 'name' | 'area' | 'seats' | 'shape'>) => {
+      setState((prev) => ({
+        ...prev,
+        tables: prev.tables.map((t) =>
+          t.id === tableId
+            ? { ...t, name: patch.name.trim(), area: patch.area, seats: Math.max(1, Math.round(patch.seats) || 2), shape: patch.shape }
+            : t
+        ),
+      }));
+      pushToast(`Đã cập nhật thông tin ${patch.name.trim()}`, 'success');
+    },
+    [pushToast]
+  );
+
+  const deleteTable = useCallback(
+    (tableId: string): boolean => {
+      const target = stateRef.current.tables.find((t) => t.id === tableId);
+      if (!target) return false;
+      if (target.items.length > 0 || target.status !== 'available') {
+        pushToast(`Không thể xóa ${target.name} khi đang có khách hoặc đơn chờ thanh toán`, 'error');
+        return false;
+      }
+      const remaining = stateRef.current.tables.filter((t) => t.id !== tableId);
+      setState((prev) => ({ ...prev, tables: prev.tables.filter((t) => t.id !== tableId) }));
+      if (activeTableId === tableId && remaining[0]) {
+        setActiveTableId(remaining[0].id);
+      }
+      pushToast(`Đã xóa ${target.name}`, 'warning');
+      return true;
+    },
+    [activeTableId, pushToast]
+  );
+
+  const deleteOrder = useCallback(
+    (orderId: string, reason = 'Hủy đơn theo phê duyệt Quản lý') => {
+      const target = stateRef.current.orders.find((o) => o.id === orderId);
+      if (!target) return;
+      setState((prev) => ({
+        ...prev,
+        orders: prev.orders.filter((o) => o.id !== orderId),
+        kdsTickets: prev.kdsTickets.filter((k) => k.orderNumber !== target.orderNumber),
+        tables: target.tableId && !target.paid
+          ? prev.tables.map((t) =>
+              t.id === target.tableId && t.orderNumber === target.orderNumber
+                ? { ...t, status: 'available', items: [], orderNumber: undefined, minutesOpen: undefined }
+                : t
+            )
+          : prev.tables,
+      }));
+      logAudit({
+        staffId: currentUser?.id ?? 'ql',
+        staffName: currentUser?.name ?? 'Quản lý',
+        actionType: 'cancel-item',
+        actionLabel: 'Hủy / Xóa đơn hàng',
+        targetSummary: `${target.orderNumber} • -${formatVND(target.total)} (${target.channelLabel})`,
+        reason,
+        severity: 'high',
+      });
+      pushToast(`Đã xóa đơn ${target.orderNumber}`, 'warning');
+    },
+    [currentUser, logAudit, pushToast]
   );
 
   const addCustomer = useCallback(
@@ -1096,6 +1497,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return c;
     },
     [pushToast]
+  );
+
+  const updateCustomer = useCallback(
+    (customerId: string, patch: Pick<Customer, 'name' | 'phone' | 'tier'>) => {
+      setState((prev) => ({
+        ...prev,
+        customers: prev.customers.map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                name: patch.name.trim(),
+                initials: getInitials(patch.name),
+                phone: patch.phone.trim(),
+                tier: patch.tier,
+              }
+            : c
+        ),
+      }));
+      pushToast(`Đã cập nhật thông tin khách hàng "${patch.name.trim()}"`, 'success');
+    },
+    [pushToast]
+  );
+
+  const deleteCustomer = useCallback(
+    (customerId: string) => {
+      const target = stateRef.current.customers.find((c) => c.id === customerId);
+      setState((prev) => ({
+        ...prev,
+        customers: prev.customers.filter((c) => c.id !== customerId),
+      }));
+      if (selectedCustomerId === customerId) setSelectedCustomerId(null);
+      if (target) pushToast(`Đã xóa khách hàng "${target.name}"`, 'warning');
+    },
+    [selectedCustomerId, pushToast]
   );
 
   const adjustCustomerPoints = useCallback(
@@ -1159,6 +1594,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [pushToast]
   );
 
+  const updatePromotion = useCallback(
+    (promo: Promotion) => {
+      setState((prev) => ({
+        ...prev,
+        promotions: prev.promotions.map((p) => (p.id === promo.id ? promo : p)),
+      }));
+      pushToast(`Đã cập nhật ưu đãi: ${promo.title}`, 'success');
+    },
+    [pushToast]
+  );
+
+  const deletePromotion = useCallback(
+    (promoId: string) => {
+      const target = stateRef.current.promotions.find((p) => p.id === promoId);
+      setState((prev) => ({
+        ...prev,
+        promotions: prev.promotions.filter((p) => p.id !== promoId),
+      }));
+      if (target?.code && appliedPromoCode === target.code) {
+        setAppliedPromoCode(null);
+      }
+      if (target) pushToast(`Đã xóa ưu đãi "${target.title}"`, 'warning');
+    },
+    [appliedPromoCode, pushToast]
+  );
+
   const setDenominationCount = useCallback((denom: number, count: number) => {
     setState((prev) => ({
       ...prev,
@@ -1184,6 +1645,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       }));
       pushToast(`Đã lập ${code}: ${type === 'out' ? '-' : '+'}${formatVND(amount)}`, 'success');
+    },
+    [pushToast]
+  );
+
+  const updateCashFlow = useCallback(
+    (flowId: string, patch: { type: 'in' | 'out'; amount: number; title: string }) => {
+      setState((prev) => ({
+        ...prev,
+        shift: {
+          ...prev.shift,
+          cashFlows: prev.shift.cashFlows.map((cf) =>
+            cf.id === flowId
+              ? { ...cf, type: patch.type, amount: Math.abs(patch.amount), title: patch.title.trim() }
+              : cf
+          ),
+        },
+      }));
+      pushToast(`Đã cập nhật phiếu thu/chi "${patch.title.trim()}"`, 'success');
+    },
+    [pushToast]
+  );
+
+  const deleteCashFlow = useCallback(
+    (flowId: string) => {
+      const target = stateRef.current.shift.cashFlows.find((cf) => cf.id === flowId);
+      setState((prev) => ({
+        ...prev,
+        shift: {
+          ...prev.shift,
+          cashFlows: prev.shift.cashFlows.filter((cf) => cf.id !== flowId),
+        },
+      }));
+      if (target) pushToast(`Đã xóa ${target.code}`, 'warning');
     },
     [pushToast]
   );
@@ -1259,6 +1753,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       staff: prev.staff.map((s) => (s.id === staffId ? { ...s, active: !s.active } : s)),
     }));
   }, []);
+
+  const addStaffMember = useCallback(
+    (member: Omit<StaffMember, 'id'>): StaffMember => {
+      const created: StaffMember = {
+        ...member,
+        id: makeId('staff'),
+        name: member.name.trim(),
+        phone: member.phone.trim(),
+        shift: member.shift.trim() || 'Ca sáng (06:30 - 14:00)',
+      };
+      setState((prev) => ({ ...prev, staff: [...prev.staff, created] }));
+      pushToast(`Đã thêm nhân viên "${created.name}"`, 'success');
+      return created;
+    },
+    [pushToast]
+  );
+
+  const updateStaffMember = useCallback(
+    (member: StaffMember) => {
+      setState((prev) => ({
+        ...prev,
+        staff: prev.staff.map((s) => (s.id === member.id ? { ...member, name: member.name.trim(), phone: member.phone.trim() } : s)),
+      }));
+      pushToast(`Đã cập nhật thông tin "${member.name.trim()}"`, 'success');
+    },
+    [pushToast]
+  );
+
+  const deleteStaffMember = useCallback(
+    (staffId: string) => {
+      const target = stateRef.current.staff.find((s) => s.id === staffId);
+      setState((prev) => ({
+        ...prev,
+        staff: prev.staff.filter((s) => s.id !== staffId),
+      }));
+      if (target) pushToast(`Đã xóa nhân viên "${target.name}"`, 'warning');
+    },
+    [pushToast]
+  );
 
   useEffect(() => {
     try {
@@ -1352,7 +1885,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const res = await pullStateFromAppsScript(urlCheck.normalizedUrl, stateRef.current, sheetsToken);
     if (res.ok && res.data) {
       skipNextAutoSyncRef.current = true;
-      setState(res.data.state);
+      setState({
+        ...res.data.state,
+        inventoryCategories:
+          Array.isArray(res.data.state.inventoryCategories) && res.data.state.inventoryCategories.length > 0
+            ? res.data.state.inventoryCategories
+            : stateRef.current.inventoryCategories,
+        sampleDataCleared: Boolean(res.data.state.sampleDataCleared),
+      });
       const sheetName = res.data.spreadsheetName ?? sheetsConfig.spreadsheetName ?? 'Google Sheet';
       setSheetsSyncStatus('idle');
       setSheetsConfig((prev) => ({
@@ -1383,6 +1923,102 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     pushToast('Đã ngắt kết nối Google Sheets • Chuyển về lưu cục bộ', 'info');
   }, [pushToast]);
 
+  const clearSampleData = useCallback(
+    async (mode: ClearDataMode, alsoPushSheets = false) => {
+      const clearedBase = buildClearedPosState(
+        stateRef.current,
+        mode,
+        currentUser?.name
+      );
+      const clearedState: PersistedState = {
+        ...clearedBase,
+        inventoryCategories:
+          clearedBase.inventoryCategories && clearedBase.inventoryCategories.length > 0
+            ? clearedBase.inventoryCategories
+            : stateRef.current.inventoryCategories,
+        sampleDataCleared: true,
+      };
+      skipNextAutoSyncRef.current = true;
+      setState(clearedState);
+      stateRef.current = clearedState;
+      setTakeawayCart([]);
+      setDeliveryCart([]);
+      setSelectedCustomerId(null);
+      setAppliedPromoCode(null);
+      setCustomizeProduct(null);
+      setCheckoutOpen(false);
+
+      if (alsoPushSheets) {
+        const urlCheck = validateAppsScriptUrl(sheetsConfig.webAppUrl);
+        if (urlCheck.valid && urlCheck.normalizedUrl) {
+          setSheetsSyncStatus('syncing');
+          const res = await pushStateToAppsScript(
+            urlCheck.normalizedUrl,
+            clearedState,
+            sheetsToken
+          );
+          if (res.ok) {
+            const tabs = res.data?.writtenTabs ?? 8;
+            const sheetName = res.data?.spreadsheetName ?? sheetsConfig.spreadsheetName ?? 'Google Sheet';
+            setSheetsSyncStatus('idle');
+            setSheetsConfig((prev) => ({
+              ...prev,
+              spreadsheetName: sheetName,
+              lastSyncedAt: `19/12/2026 • ${getCurrentTimeHHMM()}`,
+            }));
+            appendSheetsLog('push', true, `Đã cập nhật bản dữ liệu sạch (${tabs} bảng) lên "${sheetName}"`);
+            pushToast(
+              mode === 'all'
+                ? 'Đã xóa trắng dữ liệu mẫu và đồng bộ lên Google Sheets'
+                : 'Đã xóa giao dịch mẫu và đồng bộ lên Google Sheets',
+              'success'
+            );
+            return;
+          }
+          setSheetsSyncStatus('error');
+          const msg = res.error ?? 'Đã xóa cục bộ nhưng chưa thể đẩy lên Google Sheets';
+          appendSheetsLog('push', false, msg);
+          pushToast(msg, 'warning');
+          return;
+        }
+      }
+
+      pushToast(
+        mode === 'all'
+          ? 'Đã xóa trắng toàn bộ dữ liệu mẫu. Bạn có thể tự nhập thực đơn & kho mới.'
+          : 'Đã xóa giao dịch & lịch sử mẫu. Thực đơn, kho và nhân sự được giữ nguyên.',
+        'success'
+      );
+    },
+    [
+      currentUser?.name,
+      sheetsConfig.webAppUrl,
+      sheetsConfig.spreadsheetName,
+      sheetsToken,
+      appendSheetsLog,
+      pushToast,
+    ]
+  );
+
+  const restoreSampleData = useCallback(() => {
+    const seedBase = buildSeedPosState();
+    const seedState: PersistedState = {
+      ...seedBase,
+      inventoryCategories: seedBase.inventoryCategories ?? DEFAULT_INVENTORY_CATEGORIES,
+      sampleDataCleared: false,
+    };
+    setState(seedState);
+    stateRef.current = seedState;
+    setTakeawayCart([]);
+    setDeliveryCart([]);
+    setSelectedCustomerId(null);
+    setAppliedPromoCode('CHILL15');
+    setCustomizeProduct(null);
+    setCheckoutOpen(false);
+    setActiveTableId('t-04');
+    pushToast('Đã khôi phục toàn bộ dữ liệu mẫu ban đầu', 'success');
+  }, [pushToast]);
+
   // Debounced auto-sync triggered ONLY on meaningful business mutations (ignores 1s KDS elapsed timer)
   const businessSyncSignature = useMemo(
     () =>
@@ -1390,27 +2026,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         products: state.products,
         orders: state.orders,
         inventory: state.inventory,
+        inventoryCategories: state.inventoryCategories,
         stocktakeItems: state.stocktakeItems,
         customers: state.customers,
         promotions: state.promotions,
+        staff: state.staff,
         auditLogs: state.auditLogs,
         shift: state.shift,
         tables: state.tables,
         completedOrdersCount: state.completedOrders.length,
         nextOrderSeq: state.nextOrderSeq,
+        sampleDataCleared: state.sampleDataCleared,
       }),
     [
       state.products,
       state.orders,
       state.inventory,
+      state.inventoryCategories,
       state.stocktakeItems,
       state.customers,
       state.promotions,
+      state.staff,
       state.auditLogs,
       state.shift,
       state.tables,
       state.completedOrders.length,
       state.nextOrderSeq,
+      state.sampleDataCleared,
     ]
   );
 
@@ -1470,10 +2112,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     completeCheckout,
     openOrderCheckout,
     reprintOrderBill,
+    deleteOrder,
     updateStocktakeCount,
     updateStocktakeReason,
+    addStocktakeItem,
+    updateStocktakeItem,
+    deleteStocktakeItem,
     submitStocktakeReport,
     openTableInPos,
+    addTable,
+    updateTable,
+    deleteTable,
     transferTable,
     mergeTables,
     toggleKdsItemChecked,
@@ -1482,21 +2131,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toggleProductAvailability,
     saveProduct,
     addNewProduct,
+    deleteProduct,
     adjustInventory,
+    addInventoryItem,
+    updateInventoryItem,
+    deleteInventoryItem,
+    addInventoryCategory,
+    updateInventoryCategory,
+    deleteInventoryCategory,
     addCustomer,
+    updateCustomer,
+    deleteCustomer,
     adjustCustomerPoints,
     updatePointsConfig,
     giftVoucherToCustomer,
     togglePromotion,
     togglePromotionFlag,
     createPromotion,
+    updatePromotion,
+    deletePromotion,
     setDenominationCount,
     setShiftVarianceNote,
     addCashFlow,
+    updateCashFlow,
+    deleteCashFlow,
     closeCurrentShift,
     reopenShift,
     togglePermission,
     toggleStaffActive,
+    addStaffMember,
+    updateStaffMember,
+    deleteStaffMember,
     logAudit,
     state,
     sheetsConfig,
@@ -1509,6 +2174,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     pushToGoogleSheets,
     pullFromGoogleSheets,
     disconnectSheets,
+    clearSampleData,
+    restoreSampleData,
     toasts,
     dismissToast,
     pushToast,

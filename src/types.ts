@@ -99,7 +99,12 @@ export interface KdsTicket {
   items: KdsItem[];
 }
 
-export type InventoryCategory = 'coffee' | 'dairy' | 'syrup' | 'packaging';
+export type InventoryCategory = string;
+
+export interface InventoryCategoryOption {
+  id: string;
+  label: string;
+}
 
 export interface InventoryItem {
   id: string;
@@ -304,7 +309,7 @@ export interface PendingVoidAction {
   onApproved: (reason: string, approverName: string) => void;
 }
 
-export type StocktakeCategory = 'coffee' | 'dairy' | 'packaging';
+export type StocktakeCategory = string;
 
 export interface StocktakeItem {
   id: string;

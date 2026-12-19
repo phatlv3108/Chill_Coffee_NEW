@@ -5,12 +5,16 @@ import {
   Combine,
   CreditCard,
   Moon,
+  Pencil,
   Plus,
   ShoppingBag,
   Sun,
+  Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 import { useApp } from '../store/AppContext';
 import { CafeTable, TableArea } from '../types';
 import { formatVND } from '../utils/format';
@@ -31,13 +35,64 @@ export const TablesScreen: React.FC = () => {
     setActiveScreen,
     openTableInPos,
     openCheckout,
+    addTable,
+    updateTable,
+    deleteTable,
     transferTable,
     mergeTables,
+    pushToast,
   } = useApp();
 
   const [area, setArea] = useState<'all' | TableArea>('all');
   const [selectedId, setSelectedId] = useState<string>('t-04');
   const [targetTableId, setTargetTableId] = useState<string>('t-01');
+
+  const [tableModalOpen, setTableModalOpen] = useState(false);
+  const [editingTable, setEditingTable] = useState<CafeTable | null>(null);
+  const [tName, setTName] = useState('');
+  const [tArea, setTArea] = useState<TableArea>('floor1');
+  const [tSeats, setTSeats] = useState('4');
+  const [tShape, setTShape] = useState<'square' | 'round'>('square');
+  const [deleteTarget, setDeleteTarget] = useState<CafeTable | null>(null);
+
+  const openCreateTable = () => {
+    setEditingTable(null);
+    setTName(`Bàn ${String(state.tables.length + 1).padStart(2, '0')}`);
+    setTArea(area === 'all' ? 'floor1' : area);
+    setTSeats('4');
+    setTShape('square');
+    setTableModalOpen(true);
+  };
+
+  const openEditTable = (t: CafeTable) => {
+    setEditingTable(t);
+    setTName(t.name);
+    setTArea(t.area);
+    setTSeats(String(t.seats));
+    setTShape(t.shape);
+    setTableModalOpen(true);
+  };
+
+  const handleSaveTable = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tName.trim()) {
+      pushToast('Vui lòng nhập tên bàn', 'warning');
+      return;
+    }
+    const patch = {
+      name: tName.trim(),
+      area: tArea,
+      seats: Math.max(1, Number(tSeats) || 2),
+      shape: tShape,
+    };
+    if (editingTable) {
+      updateTable(editingTable.id, patch);
+    } else {
+      const created = addTable(patch);
+      setSelectedId(created.id);
+    }
+    setTableModalOpen(false);
+  };
 
   const counts = useMemo(
     () => ({
@@ -95,7 +150,7 @@ export const TablesScreen: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span className="px-3 py-1.5 rounded-lg bg-surface border border-line-soft text-ink-muted tabular-nums">
             Trống: {counts.available}
           </span>
@@ -105,6 +160,14 @@ export const TablesScreen: React.FC = () => {
           <span className="px-3 py-1.5 rounded-lg bg-sage-bg text-sage-fg tabular-nums">
             Chờ thanh toán: {counts.billing}
           </span>
+          <button
+            type="button"
+            onClick={openCreateTable}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-roasted-coffee hover:bg-deep-espresso text-pure-white text-xs font-semibold cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Thêm bàn
+          </button>
         </div>
       </header>
 
@@ -181,7 +244,7 @@ export const TablesScreen: React.FC = () => {
         {/* Right Detail Panel */}
         {selectedTable && (
           <aside className="bg-surface rounded-2xl border border-line-soft p-5 shadow-sm flex flex-col gap-4">
-            <div className="flex items-start justify-between border-b border-line-soft pb-3">
+            <div className="flex items-start justify-between gap-2 border-b border-line-soft pb-3">
               <div>
                 <h2 className="font-headline text-xl font-bold text-ink">{selectedTable.name}</h2>
                 <p className="text-xs text-ink-muted mt-0.5">
@@ -193,11 +256,29 @@ export const TablesScreen: React.FC = () => {
                       : `Đang phục vụ (${selectedTable.minutesOpen ?? 1} phút)`}
                 </p>
               </div>
-              {selectedTable.orderNumber && (
-                <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-surface-tint text-accent">
-                  {selectedTable.orderNumber}
-                </span>
-              )}
+              <div className="flex items-center gap-1.5 shrink-0">
+                {selectedTable.orderNumber && (
+                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-surface-tint text-accent">
+                    {selectedTable.orderNumber}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => openEditTable(selectedTable)}
+                  aria-label={`Sửa ${selectedTable.name}`}
+                  className="p-1.5 rounded-lg border border-line bg-canvas text-ink-muted hover:text-ink cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(selectedTable)}
+                  aria-label={`Xóa ${selectedTable.name}`}
+                  className="p-1.5 rounded-lg border border-error/25 bg-error-bg/60 text-error-fg hover:bg-error-bg cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             {selectedTable.items.length === 0 ? (
@@ -310,6 +391,110 @@ export const TablesScreen: React.FC = () => {
         <Plus className="w-4 h-4" />
         Mang về
       </button>
+      {/* Add / Edit Table Modal */}
+      {tableModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setTableModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-surface border border-line-soft shadow-xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-line-soft">
+              <h2 className="font-headline text-lg font-bold text-ink">
+                {editingTable ? 'Chỉnh sửa bàn' : 'Thêm bàn mới'}
+              </h2>
+              <button type="button" onClick={() => setTableModalOpen(false)} className="p-1.5 rounded-lg text-ink-muted cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveTable} className="p-5 space-y-3.5">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-ink-muted">Tên bàn *</span>
+                <input
+                  type="text"
+                  required
+                  value={tName}
+                  onChange={(e) => setTName(e.target.value)}
+                  placeholder="VD: Bàn 13"
+                  className="rounded-xl border border-line bg-canvas px-3 py-2 text-sm font-semibold text-ink"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold text-ink-muted">Khu vực</span>
+                  <select
+                    value={tArea}
+                    onChange={(e) => setTArea(e.target.value as TableArea)}
+                    className="rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                  >
+                    <option value="floor1">Tầng 1</option>
+                    <option value="garden">Sân vườn</option>
+                    <option value="balcony">Ban công</option>
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold text-ink-muted">Số chỗ ngồi</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="20"
+                    value={tSeats}
+                    onChange={(e) => setTSeats(e.target.value)}
+                    className="rounded-xl border border-line bg-canvas px-3 py-2 font-mono text-sm font-bold text-ink tabular-nums"
+                  />
+                </label>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-ink-muted">Kiểu bàn</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'square', label: 'Bàn vuông' },
+                    { id: 'round', label: 'Bàn tròn' },
+                  ].map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setTShape(s.id as 'square' | 'round')}
+                      className={`py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                        tShape === s.id
+                          ? 'bg-roasted-coffee text-pure-white border-roasted-coffee'
+                          : 'bg-canvas text-ink-muted border-line'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setTableModalOpen(false)} className="px-4 py-2 rounded-xl border border-line text-sm text-ink-muted cursor-pointer">
+                  Hủy
+                </button>
+                <button type="submit" className="px-5 py-2 rounded-xl bg-sage-green text-sm font-semibold text-pure-white cursor-pointer">
+                  {editingTable ? 'Lưu thay đổi' : 'Thêm bàn'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Xóa bàn khỏi sơ đồ"
+        itemName={deleteTarget?.name ?? ''}
+        description={
+          deleteTarget && deleteTarget.items.length > 0
+            ? 'Lưu ý: Bàn này đang có món, hãy thanh toán hoặc chuyển bàn trước khi xóa.'
+            : 'Bàn sẽ được xóa khỏi khu vực hiện tại.'
+        }
+        onConfirm={() => {
+          if (deleteTarget) deleteTable(deleteTarget.id);
+        }}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

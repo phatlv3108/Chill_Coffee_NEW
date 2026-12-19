@@ -15,6 +15,7 @@ import {
   INITIAL_STOCKTAKE_ITEMS,
   INITIAL_TABLES,
 } from '../data/seedData';
+import { buildClearedPosState, buildSeedPosState } from './dataReset';
 import {
   buildSheetPayload,
   escapeSheetCell,
@@ -143,3 +144,62 @@ test('generateAppsScriptCode produces valid doGet, doPost (ping/pull/push), Lock
   assert.match(code, /Products/);
   assert.match(code, /StateMeta/);
 });
+
+test('buildClearedPosState supports transactions-only and full wipe modes while preserving staff and layout', () => {
+  const seed = makeSeedState();
+
+  const txCleared = buildClearedPosState(seed, 'transactions', 'Chủ quán');
+  assert.equal(txCleared.sampleDataCleared, true);
+  assert.equal(txCleared.orders.length, 0);
+  assert.equal(txCleared.completedOrders.length, 0);
+  assert.equal(txCleared.kdsTickets.length, 0);
+  assert.equal(txCleared.customers.length, 0);
+  assert.equal(txCleared.auditLogs.length, 0);
+  assert.equal(txCleared.invTransactions.length, 0);
+  assert.equal(txCleared.nextOrderSeq, 1);
+  assert.equal(txCleared.shift.openingCash, 0);
+  assert.equal(txCleared.shift.cashRevenue, 0);
+  assert.equal(txCleared.shift.qrCardRevenue, 0);
+  assert.equal(txCleared.shift.history.length, 0);
+  assert.ok(txCleared.tables.every((t) => t.status === 'available' && t.items.length === 0));
+  assert.equal(txCleared.products.length, seed.products.length);
+  assert.equal(txCleared.inventory.length, seed.inventory.length);
+  assert.equal(txCleared.promotions.length, seed.promotions.length);
+  assert.equal(txCleared.staff.length, seed.staff.length);
+  assert.equal(txCleared.permissions.length, seed.permissions.length);
+
+  const allCleared = buildClearedPosState(seed, 'all', 'Chủ quán');
+  assert.equal(allCleared.products.length, 0);
+  assert.equal(allCleared.inventory.length, 0);
+  assert.equal(allCleared.stocktakeItems.length, 0);
+  assert.equal(allCleared.promotions.length, 0);
+  assert.equal(allCleared.tables.length, seed.tables.length);
+  assert.equal(allCleared.staff.length, seed.staff.length);
+
+  const restoredSeed = buildSeedPosState();
+  assert.equal(restoredSeed.sampleDataCleared, false);
+  assert.equal(restoredSeed.products.length, INITIAL_PRODUCTS.length);
+  assert.equal(restoredSeed.nextOrderSeq, 131);
+});
+
+test('parseSheetPayload preserves empty header-only tabs when sampleDataCleared is true in StateMeta', () => {
+  const seed = makeSeedState();
+  const wiped = buildClearedPosState(seed, 'all', 'Chủ quán');
+  const payload = buildSheetPayload(wiped);
+
+  assert.equal(payload.Products.length, 1);
+  assert.equal(payload.Orders.length, 1);
+  assert.equal(payload.Customers.length, 1);
+
+  const pulled = parseSheetPayload(payload, seed);
+  assert.equal(pulled.sampleDataCleared, true);
+  assert.equal(pulled.products.length, 0);
+  assert.equal(pulled.orders.length, 0);
+  assert.equal(pulled.inventory.length, 0);
+  assert.equal(pulled.stocktakeItems.length, 0);
+  assert.equal(pulled.customers.length, 0);
+  assert.equal(pulled.promotions.length, 0);
+  assert.equal(pulled.auditLogs.length, 0);
+  assert.equal(pulled.nextOrderSeq, 1);
+});
+

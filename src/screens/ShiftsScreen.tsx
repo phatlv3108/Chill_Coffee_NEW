@@ -5,18 +5,22 @@ import {
   Clock,
   Lock,
   Paperclip,
+  Pencil,
   Play,
   Plus,
   QrCode,
   Receipt,
+  Trash2,
   Wallet,
   X,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { SafeImage } from '../components/SafeImage';
 import { STAFF_AVATAR_URL } from '../data/seedData';
 import { useApp } from '../store/AppContext';
+import { CashFlowEntry } from '../types';
 import { formatVND } from '../utils/format';
 
 const DENOMINATIONS = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
@@ -27,17 +31,21 @@ export const ShiftsScreen: React.FC = () => {
     setDenominationCount,
     setShiftVarianceNote,
     addCashFlow,
+    updateCashFlow,
+    deleteCashFlow,
     closeCurrentShift,
     reopenShift,
   } = useApp();
 
   const [rightTab, setRightTab] = useState<'flows' | 'history'>('flows');
 
-  // Cash flow modal
+  // Cash flow modal (create + edit)
   const [flowModalOpen, setFlowModalOpen] = useState(false);
+  const [editingFlow, setEditingFlow] = useState<CashFlowEntry | null>(null);
   const [flowType, setFlowType] = useState<'in' | 'out'>('out');
   const [flowAmount, setFlowAmount] = useState('');
   const [flowTitle, setFlowTitle] = useState('');
+  const [deleteFlowTarget, setDeleteFlowTarget] = useState<CashFlowEntry | null>(null);
 
   // Reopen shift modal
   const [openShiftModal, setOpenShiftModal] = useState(false);
@@ -62,11 +70,32 @@ export const ShiftsScreen: React.FC = () => {
 
   const variance = countedCash - systemCash;
 
-  const handleAddFlow = (e: React.FormEvent) => {
+  const openAddFlow = (defaultType: 'in' | 'out' = 'out') => {
+    setEditingFlow(null);
+    setFlowType(defaultType);
+    setFlowAmount('');
+    setFlowTitle('');
+    setFlowModalOpen(true);
+  };
+
+  const openEditFlow = (flow: CashFlowEntry) => {
+    setEditingFlow(flow);
+    setFlowType(flow.type);
+    setFlowAmount(String(flow.amount));
+    setFlowTitle(flow.title);
+    setFlowModalOpen(true);
+  };
+
+  const handleSaveFlow = (e: React.FormEvent) => {
     e.preventDefault();
     const val = Math.max(0, Number(flowAmount.replace(/\D/g, '')) || 0);
     if (!val || !flowTitle.trim()) return;
-    addCashFlow(flowType, val, flowTitle.trim());
+    if (editingFlow) {
+      updateCashFlow(editingFlow.id, { type: flowType, amount: val, title: flowTitle.trim() });
+    } else {
+      addCashFlow(flowType, val, flowTitle.trim());
+    }
+    setEditingFlow(null);
     setFlowAmount('');
     setFlowTitle('');
     setFlowModalOpen(false);
@@ -124,7 +153,7 @@ export const ShiftsScreen: React.FC = () => {
             <>
               <button
                 type="button"
-                onClick={() => setFlowModalOpen(true)}
+                onClick={() => openAddFlow('out')}
                 className="inline-flex items-center gap-2 rounded-xl bg-surface border border-line px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface-tint transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-accent" />
@@ -364,13 +393,35 @@ export const ShiftsScreen: React.FC = () => {
                         )}
                       </div>
                     </div>
-                    <span
-                      className={`font-mono text-sm font-bold tabular-nums shrink-0 ${
-                        cf.type === 'in' ? 'text-sage-fg' : 'text-error-fg'
-                      }`}
-                    >
-                      {cf.type === 'in' ? `+${formatVND(cf.amount)}` : `-${formatVND(cf.amount)}`}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`font-mono text-sm font-bold tabular-nums ${
+                          cf.type === 'in' ? 'text-sage-fg' : 'text-error-fg'
+                        }`}
+                      >
+                        {cf.type === 'in' ? `+${formatVND(cf.amount)}` : `-${formatVND(cf.amount)}`}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={!state.shift.isOpen}
+                          onClick={() => openEditFlow(cf)}
+                          aria-label={`Chỉnh sửa phiếu ${cf.code}`}
+                          className="p-1.5 rounded-lg bg-surface border border-line hover:bg-surface-soft text-ink-muted hover:text-ink disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!state.shift.isOpen}
+                          onClick={() => setDeleteFlowTarget(cf)}
+                          aria-label={`Xóa phiếu ${cf.code}`}
+                          className="p-1.5 rounded-lg bg-error-bg/70 border border-error/20 hover:bg-error/15 text-error-fg disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 ))
               )}
@@ -409,17 +460,26 @@ export const ShiftsScreen: React.FC = () => {
         </section>
       </div>
 
-      {/* Add Cash Flow Modal */}
+      {/* Add / Edit Cash Flow Modal */}
       {flowModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl bg-surface border border-line-soft shadow-xl overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-line-soft">
-              <h2 className="font-headline text-lg font-bold text-ink">Lập phiếu Thu / Chi nhanh</h2>
-              <button type="button" onClick={() => setFlowModalOpen(false)} className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-soft cursor-pointer">
+              <h2 className="font-headline text-lg font-bold text-ink">
+                {editingFlow ? `Chỉnh sửa phiếu ${editingFlow.code}` : 'Lập phiếu Thu / Chi nhanh'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setFlowModalOpen(false);
+                  setEditingFlow(null);
+                }}
+                className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-soft cursor-pointer"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <form onSubmit={handleAddFlow} className="p-5 flex flex-col gap-4">
+            <form onSubmit={handleSaveFlow} className="p-5 flex flex-col gap-4">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -468,11 +528,18 @@ export const ShiftsScreen: React.FC = () => {
                 />
               </label>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setFlowModalOpen(false)} className="px-4 py-2 rounded-xl border border-line text-sm font-medium text-ink-muted hover:bg-surface-soft cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlowModalOpen(false);
+                    setEditingFlow(null);
+                  }}
+                  className="px-4 py-2 rounded-xl border border-line text-sm font-medium text-ink-muted hover:bg-surface-soft cursor-pointer"
+                >
                   Hủy
                 </button>
                 <button type="submit" className="px-5 py-2 rounded-xl bg-sage-green text-sm font-semibold text-pure-white hover:bg-sage-hover cursor-pointer">
-                  Lưu phiếu
+                  {editingFlow ? 'Lưu thay đổi' : 'Lưu phiếu'}
                 </button>
               </div>
             </form>
@@ -528,10 +595,7 @@ export const ShiftsScreen: React.FC = () => {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-line px-4 py-3 grid grid-cols-2 gap-2.5 shadow-[0_-4px_20px_rgba(44,30,22,0.08)]">
         <button
           type="button"
-          onClick={() => {
-            setFlowType('out');
-            setFlowModalOpen(true);
-          }}
+          onClick={() => openAddFlow('out')}
           className="h-11 rounded-xl bg-surface-soft border border-line text-ink font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -557,6 +621,17 @@ export const ShiftsScreen: React.FC = () => {
           </button>
         )}
       </div>
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteFlowTarget)}
+        title="Xóa phiếu Thu / Chi"
+        itemName={deleteFlowTarget ? `${deleteFlowTarget.code} — ${deleteFlowTarget.title}` : ''}
+        description="Số dư tiền mặt hệ thống của ca hiện tại sẽ tự động tính lại sau khi xóa phiếu."
+        onConfirm={() => {
+          if (deleteFlowTarget) deleteCashFlow(deleteFlowTarget.id);
+        }}
+        onClose={() => setDeleteFlowTarget(null)}
+      />
     </div>
   );
 };

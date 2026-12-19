@@ -1,8 +1,9 @@
-import { Award, Crown, Gift, Plus, Search, Settings2, SlidersHorizontal, Users, X } from 'lucide-react';
+import { Award, Crown, Gift, Pencil, Plus, Search, Settings2, SlidersHorizontal, Trash2, Users, X } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
-import { MemberTier } from '../types';
+import { Customer, MemberTier } from '../types';
 import { formatNumber, formatVND } from '../utils/format';
 
 const TIER_LABEL: Record<MemberTier, string> = { silver: 'Hạng Bạc', gold: 'Hạng Vàng', vip: 'VIP Chill' };
@@ -13,7 +14,7 @@ const TIER_BADGE: Record<MemberTier, string> = {
 };
 
 export const CrmScreen: React.FC = () => {
-  const { state, addCustomer, adjustCustomerPoints, updatePointsConfig, giftVoucherToCustomer } = useApp();
+  const { state, addCustomer, updateCustomer, deleteCustomer, adjustCustomerPoints, updatePointsConfig, giftVoucherToCustomer } = useApp();
   const [search, setSearch] = useState('');
   const [tierFilter, setTierFilter] = useState<'all' | MemberTier>('all');
   const [selectedId, setSelectedId] = useState<string>(state.customers[0]?.id ?? '');
@@ -28,6 +29,11 @@ export const CrmScreen: React.FC = () => {
   const [pointsReason, setPointsReason] = useState('Cộng điểm chăm sóc khách hàng');
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState(state.promotions.find((p) => p.code)?.code ?? 'CHILL15');
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editTier, setEditTier] = useState<MemberTier>('silver');
+  const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
 
   const filteredCustomers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -35,9 +41,13 @@ export const CrmScreen: React.FC = () => {
   }, [state.customers, tierFilter, search]);
 
   const selectedCustomer = useMemo(() => state.customers.find((c) => c.id === selectedId) ?? state.customers[0] ?? null, [state.customers, selectedId]);
-  const silverAdded = state.customers.filter((c) => c.tier === 'silver').length - 2;
-  const goldAdded = state.customers.filter((c) => c.tier === 'gold').length - 2;
-  const vipAdded = state.customers.filter((c) => c.tier === 'vip').length - 2;
+  const silverCount = state.customers.filter((c) => c.tier === 'silver').length;
+  const goldCount = state.customers.filter((c) => c.tier === 'gold').length;
+  const vipCount = state.customers.filter((c) => c.tier === 'vip').length;
+  const totalDisplay = state.sampleDataCleared ? state.customers.length : 1242 + state.customers.length;
+  const silverDisplay = state.sampleDataCleared ? silverCount : 810 + (silverCount - 2);
+  const goldDisplay = state.sampleDataCleared ? goldCount : 346 + (goldCount - 2);
+  const vipDisplay = state.sampleDataCleared ? vipCount : 86 + (vipCount - 2);
   const activeVoucherList = useMemo(() => state.promotions.filter((p) => Boolean(p.code)), [state.promotions]);
 
   return (
@@ -60,19 +70,19 @@ export const CrmScreen: React.FC = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-surface border border-line-soft p-4 shadow-sm">
           <div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase text-ink-muted">Tổng thành viên</span><Users className="w-4 h-4 text-accent" /></div>
-          <p className="font-headline text-2xl font-bold text-ink mt-2 tabular-nums">{formatNumber(1242 + state.customers.length)}</p>
+          <p className="font-headline text-2xl font-bold text-ink mt-2 tabular-nums">{formatNumber(totalDisplay)}</p>
         </div>
         <div className="rounded-2xl bg-surface border border-line-soft p-4 shadow-sm">
           <div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase text-ink-muted">Hạng Bạc</span><Award className="w-4 h-4 text-ink-subtle" /></div>
-          <p className="font-headline text-2xl font-bold text-ink mt-2 tabular-nums">{formatNumber(810 + silverAdded)}</p>
+          <p className="font-headline text-2xl font-bold text-ink mt-2 tabular-nums">{formatNumber(silverDisplay)}</p>
         </div>
         <div className="rounded-2xl bg-amber-bg border border-amber-warm/30 p-4 shadow-sm">
           <div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase text-amber-fg">Hạng Vàng</span><Award className="w-4 h-4 text-amber-fg" /></div>
-          <p className="font-headline text-2xl font-bold text-amber-fg mt-2 tabular-nums">{formatNumber(346 + goldAdded)}</p>
+          <p className="font-headline text-2xl font-bold text-amber-fg mt-2 tabular-nums">{formatNumber(goldDisplay)}</p>
         </div>
         <div className="rounded-2xl bg-deep-espresso border border-amber-warm/60 p-4 shadow-sm text-warm-cream">
           <div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase text-amber-warm">Hạng VIP Chill</span><Crown className="w-4 h-4 text-amber-warm" /></div>
-          <p className="font-headline text-2xl font-bold text-warm-cream mt-2 tabular-nums">{formatNumber(86 + vipAdded)}</p>
+          <p className="font-headline text-2xl font-bold text-warm-cream mt-2 tabular-nums">{formatNumber(vipDisplay)}</p>
         </div>
       </div>
 
@@ -102,20 +112,28 @@ export const CrmScreen: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line-soft text-sm">
-                {filteredCustomers.map((c) => (
-                  <tr key={c.id} onClick={() => setSelectedId(c.id)} className={`cursor-pointer ${c.id === selectedCustomer?.id ? 'bg-surface-tint' : 'hover:bg-surface-tint/50'}`}>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-roasted-coffee text-pure-white font-bold text-xs flex items-center justify-center shrink-0">{c.initials}</div>
-                        <div><p className="font-semibold text-ink">{c.name}</p><p className="font-mono text-xs text-ink-subtle tabular-nums">{c.phone}</p></div>
-                      </div>
+                {filteredCustomers.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-12 text-center text-xs text-ink-subtle">
+                      Chưa có khách hàng nào. Nhấn &ldquo;Thêm khách hàng&rdquo; để tạo hội viên mới.
                     </td>
-                    <td className="py-3 px-4"><span className={`inline-flex px-2.5 py-0.5 rounded-lg text-xs font-semibold ${TIER_BADGE[c.tier]}`}>{TIER_LABEL[c.tier]}</span></td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-accent tabular-nums">{formatNumber(c.points)}</td>
-                    <td className="py-3 px-4 text-right font-mono font-medium text-ink tabular-nums">{formatVND(c.totalSpent)}</td>
-                    <td className="py-3 px-4 text-right text-xs text-ink-muted tabular-nums">{c.lastVisit}</td>
                   </tr>
-                ))}
+                ) : (
+                  filteredCustomers.map((c) => (
+                    <tr key={c.id} onClick={() => setSelectedId(c.id)} className={`cursor-pointer ${c.id === selectedCustomer?.id ? 'bg-surface-tint' : 'hover:bg-surface-tint/50'}`}>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-roasted-coffee text-pure-white font-bold text-xs flex items-center justify-center shrink-0">{c.initials}</div>
+                          <div><p className="font-semibold text-ink">{c.name}</p><p className="font-mono text-xs text-ink-subtle tabular-nums">{c.phone}</p></div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4"><span className={`inline-flex px-2.5 py-0.5 rounded-lg text-xs font-semibold ${TIER_BADGE[c.tier]}`}>{TIER_LABEL[c.tier]}</span></td>
+                      <td className="py-3 px-4 text-right font-mono font-bold text-accent tabular-nums">{formatNumber(c.points)}</td>
+                      <td className="py-3 px-4 text-right font-mono font-medium text-ink tabular-nums">{formatVND(c.totalSpent)}</td>
+                      <td className="py-3 px-4 text-right text-xs text-ink-muted tabular-nums">{c.lastVisit}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -123,11 +141,36 @@ export const CrmScreen: React.FC = () => {
 
         {selectedCustomer && (
           <aside className="bg-surface rounded-2xl border border-line-soft p-5 shadow-sm flex flex-col gap-5">
-            <div className="flex items-center gap-3.5">
-              <div className="w-14 h-14 rounded-2xl bg-roasted-coffee text-pure-white font-headline font-bold text-lg flex items-center justify-center shrink-0">{selectedCustomer.initials}</div>
-              <div>
-                <h2 className="font-headline text-lg font-bold text-ink">{selectedCustomer.name}</h2>
-                <div className="flex items-center gap-2 mt-1"><span className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold ${TIER_BADGE[selectedCustomer.tier]}`}>{TIER_LABEL[selectedCustomer.tier]}</span><span className="font-mono text-xs text-ink-muted tabular-nums">{selectedCustomer.phone}</span></div>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-14 h-14 rounded-2xl bg-roasted-coffee text-pure-white font-headline font-bold text-lg flex items-center justify-center shrink-0">{selectedCustomer.initials}</div>
+                <div className="min-w-0">
+                  <h2 className="font-headline text-lg font-bold text-ink truncate">{selectedCustomer.name}</h2>
+                  <div className="flex items-center gap-2 mt-1 flex-wrap"><span className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold ${TIER_BADGE[selectedCustomer.tier]}`}>{TIER_LABEL[selectedCustomer.tier]}</span><span className="font-mono text-xs text-ink-muted tabular-nums">{selectedCustomer.phone}</span></div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  aria-label={`Sửa ${selectedCustomer.name}`}
+                  onClick={() => {
+                    setEditingCustomer(selectedCustomer);
+                    setEditName(selectedCustomer.name);
+                    setEditPhone(selectedCustomer.phone);
+                    setEditTier(selectedCustomer.tier);
+                  }}
+                  className="p-1.5 rounded-lg border border-line bg-canvas text-ink-muted hover:text-ink cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Xóa ${selectedCustomer.name}`}
+                  onClick={() => setDeleteTarget(selectedCustomer)}
+                  className="p-1.5 rounded-lg border border-error/25 bg-error-bg/60 text-error-fg hover:bg-error-bg cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
             <div className="rounded-xl bg-surface-tint border border-line-soft p-4 flex items-center justify-between">
@@ -207,6 +250,57 @@ export const CrmScreen: React.FC = () => {
           </div>
         </div>
       )}
+      {editingCustomer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs" onClick={() => setEditingCustomer(null)}>
+          <div className="w-full max-w-md rounded-2xl bg-surface border border-line-soft shadow-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-line-soft">
+              <h2 className="font-headline text-lg font-bold text-ink">Chỉnh sửa khách hàng</h2>
+              <button type="button" onClick={() => setEditingCustomer(null)} className="cursor-pointer"><X className="w-5 h-5" /></button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!editName.trim() || !editPhone.trim()) return;
+                updateCustomer(editingCustomer.id, { name: editName, phone: editPhone, tier: editTier });
+                setEditingCustomer(null);
+              }}
+              className="p-5 flex flex-col gap-3.5"
+            >
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-ink-muted">Họ và tên</span>
+                <input type="text" required value={editName} onChange={(e) => setEditName(e.target.value)} className="rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink" />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-ink-muted">Số điện thoại</span>
+                <input type="tel" required value={editPhone} onChange={(e) => setEditPhone(e.target.value)} className="rounded-xl border border-line bg-canvas px-3.5 py-2.5 font-mono text-sm text-ink" />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-ink-muted">Hạng thành viên</span>
+                <select value={editTier} onChange={(e) => setEditTier(e.target.value as MemberTier)} className="rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink">
+                  <option value="silver">Hạng Bạc</option>
+                  <option value="gold">Hạng Vàng</option>
+                  <option value="vip">VIP Chill</option>
+                </select>
+              </label>
+              <div className="flex justify-end gap-2 pt-1">
+                <button type="button" onClick={() => setEditingCustomer(null)} className="px-4 py-2 rounded-xl border border-line text-sm cursor-pointer">Hủy</button>
+                <button type="submit" className="px-5 py-2 rounded-xl bg-sage-green text-sm font-semibold text-pure-white cursor-pointer">Lưu thay đổi</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Xóa khách hàng CRM"
+        itemName={deleteTarget ? `${deleteTarget.name} (${deleteTarget.phone})` : ''}
+        description="Lịch sử tích điểm của khách hàng này sẽ bị xóa khỏi danh sách hội viên."
+        onConfirm={() => {
+          if (deleteTarget) deleteCustomer(deleteTarget.id);
+        }}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

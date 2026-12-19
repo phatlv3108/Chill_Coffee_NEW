@@ -12,12 +12,15 @@ import {
   KeyRound,
   Link2,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
+  Trash2,
   Unlink,
   Upload,
   XCircle,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { ClearSampleDataModal } from '../components/ClearSampleDataModal';
 import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
 import {
@@ -39,6 +42,7 @@ export const GoogleSheetsScreen: React.FC = () => {
     pushToGoogleSheets,
     pullFromGoogleSheets,
     disconnectSheets,
+    restoreSampleData,
     pushToast,
   } = useApp();
 
@@ -46,6 +50,7 @@ export const GoogleSheetsScreen: React.FC = () => {
   const [showToken, setShowToken] = useState<boolean>(false);
   const [copiedScript, setCopiedScript] = useState<boolean>(false);
   const [codeExpanded, setCodeExpanded] = useState<boolean>(false);
+  const [clearModalOpen, setClearModalOpen] = useState<boolean>(false);
 
   const scriptCode = useMemo(() => generateAppsScriptCode(), []);
 
@@ -65,7 +70,7 @@ export const GoogleSheetsScreen: React.FC = () => {
     Customers: state.customers.length,
     Promotions: state.promotions.length,
     AuditLogs: state.auditLogs.length,
-    StateMeta: 9,
+    StateMeta: 10,
   };
 
   const handleSaveAndTest = async (e: React.FormEvent) => {
@@ -297,6 +302,45 @@ export const GoogleSheetsScreen: React.FC = () => {
             </div>
           </section>
 
+          {/* Sample Data Management Card */}
+          <section className="rounded-3xl bg-surface border border-line p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-error-bg text-error-fg flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-headline text-base font-bold text-ink">
+                  Quản lý dữ liệu mẫu
+                </h2>
+                <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
+                  {state.sampleDataCleared
+                    ? 'Đang ở chế độ dữ liệu sạch (đã xóa dữ liệu mẫu). Bạn có thể đẩy bản sạch này lên Google Sheets hoặc khôi phục lại bản demo.'
+                    : 'Xóa đơn hàng, khách hàng, nhật ký mẫu (hoặc xóa trắng toàn bộ) trước khi đồng bộ lên Google Sheet thật.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              {state.sampleDataCleared && (
+                <button
+                  type="button"
+                  onClick={restoreSampleData}
+                  className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-surface border border-line hover:bg-surface-soft text-xs font-semibold text-ink cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-accent" />
+                  Khôi phục mẫu
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setClearModalOpen(true)}
+                className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-error-bg border border-error/25 hover:bg-error/15 text-xs font-bold text-error-fg cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Xóa dữ liệu mẫu
+              </button>
+            </div>
+          </section>
+
           {/* 8-Tab Database Schema Overview */}
           <section className="rounded-3xl bg-surface border border-line p-5 space-y-3.5 shadow-xs">
             <div className="flex items-start justify-between gap-3">
@@ -467,6 +511,7 @@ export const GoogleSheetsScreen: React.FC = () => {
           </section>
         </div>
       </div>
+      <ClearSampleDataModal open={clearModalOpen} onClose={() => setClearModalOpen(false)} />
     </div>
   );
 };
