@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CheckoutModal } from './components/CheckoutModal';
 import { CustomizeDrinkModal } from './components/CustomizeDrinkModal';
 import { ManagerPinModal } from './components/ManagerPinModal';
@@ -11,6 +11,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { NavRail } from './components/NavRail';
 import { ToastStack } from './components/ToastStack';
 import { CrmScreen } from './screens/CrmScreen';
+import { GoogleSheetsScreen } from './screens/GoogleSheetsScreen';
 import { InventoryScreen } from './screens/InventoryScreen';
 import { KdsScreen } from './screens/KdsScreen';
 import { LoginScreen } from './screens/LoginScreen';
@@ -31,6 +32,10 @@ const CORE_MOBILE_TABS: ScreenId[] = ['tables', 'pos', 'orders', 'overview'];
 
 const AppShell: React.FC = () => {
   const { activeScreen, currentUser } = useApp();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeScreen]);
 
   if (!currentUser) {
     return (
@@ -69,6 +74,8 @@ const AppShell: React.FC = () => {
         return <ReportsScreen />;
       case 'security':
         return <SecurityScreen />;
+      case 'sheets':
+        return <GoogleSheetsScreen />;
       default:
         return <PosScreen />;
     }

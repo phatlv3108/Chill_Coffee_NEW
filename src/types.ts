@@ -11,7 +11,8 @@ export type ScreenId =
   | 'crm'
   | 'promotions'
   | 'reports'
-  | 'security';
+  | 'security'
+  | 'sheets';
 
 export type OrderType = 'dine-in' | 'takeaway' | 'delivery';
 

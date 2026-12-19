@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Clock,
   Coffee,
+  Database,
   Flame,
   Home,
   LayoutGrid,
@@ -21,6 +22,7 @@ import React from 'react';
 import { STAFF_AVATAR_URL } from '../data/seedData';
 import { useApp } from '../store/AppContext';
 import { ScreenId } from '../types';
+import { validateAppsScriptUrl } from '../utils/sheetsSync';
 import { SafeImage } from './SafeImage';
 
 const NAV_ITEMS: { id: ScreenId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -37,12 +39,14 @@ const NAV_ITEMS: { id: ScreenId; label: string; icon: React.ComponentType<{ clas
   { id: 'promotions', label: 'Khuyến mãi', icon: Tag },
   { id: 'reports', label: 'Báo cáo', icon: BarChart3 },
   { id: 'security', label: 'Bảo mật', icon: ShieldAlert },
+  { id: 'sheets', label: 'Google Sheet', icon: Database },
 ];
 
 export const NavRail: React.FC = () => {
-  const { activeScreen, setActiveScreen, isDark, toggleTheme, state, currentUser, logoutToSwitchShift } = useApp();
+  const { activeScreen, setActiveScreen, isDark, toggleTheme, state, currentUser, logoutToSwitchShift, sheetsConfig } = useApp();
   const pendingKds = state.kdsTickets.filter((t) => t.status !== 'done').length;
   const activeOrders = state.orders.filter((o) => o.status !== 'completed').length;
+  const sheetsConnected = Boolean(sheetsConfig.webAppUrl && validateAppsScriptUrl(sheetsConfig.webAppUrl).valid);
 
   return (
     <aside className="hidden lg:flex bg-rail text-warm-cream w-24 min-h-screen shrink-0 flex-col items-center justify-between px-1.5 py-3.5 border-r border-espresso-border/60 gap-2">
@@ -88,6 +92,12 @@ export const NavRail: React.FC = () => {
                 <span className="absolute top-0.5 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-warm text-deep-espresso font-mono text-[9px] font-bold flex items-center justify-center tabular-nums">
                   {badge}
                 </span>
+              )}
+              {item.id === 'sheets' && sheetsConnected && (
+                <span
+                  aria-label="Google Sheets đã kết nối"
+                  className="absolute top-1 right-1.5 w-2 h-2 rounded-full bg-sage-tint"
+                />
               )}
             </button>
           );

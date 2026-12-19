@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AUTH_STAFF,
   INITIAL_AUDIT_LOGS,
@@ -47,6 +47,14 @@ import {
   getDefaultScreenForRole,
   validateManagerPin,
 } from '../utils/posLogic';
+import {
+  pingAppsScript,
+  pullStateFromAppsScript,
+  pushStateToAppsScript,
+  SheetsSyncConfig,
+  SheetsSyncLog,
+  validateAppsScriptUrl,
+} from '../utils/sheetsSync';
 
 interface PersistedState {
   products: Product[];
@@ -71,6 +79,30 @@ interface PersistedState {
 const STORAGE_KEY = 'chill-coffee-pos-state-v1';
 const THEME_KEY = 'chill-coffee-theme';
 const USER_KEY = 'chill-coffee-user-v1';
+const SHEETS_CONFIG_KEY = 'chill-coffee-sheets-config-v1';
+
+function loadInitialSheetsConfig(): SheetsSyncConfig {
+  try {
+    const raw = localStorage.getItem(SHEETS_CONFIG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SheetsSyncConfig>;
+      return {
+        webAppUrl: typeof parsed.webAppUrl === 'string' ? parsed.webAppUrl : '',
+        autoSync: Boolean(parsed.autoSync),
+        lastSyncedAt: typeof parsed.lastSyncedAt === 'string' ? parsed.lastSyncedAt : null,
+        spreadsheetName: typeof parsed.spreadsheetName === 'string' ? parsed.spreadsheetName : null,
+      };
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return {
+    webAppUrl: '',
+    autoSync: true,
+    lastSyncedAt: null,
+    spreadsheetName: null,
+  };
+}
 
 function loadInitialState(): PersistedState {
   try {
@@ -211,6 +243,16 @@ interface AppContextValue {
   toggleStaffActive: (staffId: string) => void;
   logAudit: (entry: Omit<AuditLogEntry, 'id' | 'time' | 'dateGroup'>) => void;
   state: PersistedState;
+  sheetsConfig: SheetsSyncConfig;
+  sheetsToken: string;
+  sheetsSyncStatus: 'idle' | 'syncing' | 'error';
+  sheetsLogs: SheetsSyncLog[];
+  updateSheetsConfig: (patch: Partial<SheetsSyncConfig>) => void;
+  setSheetsToken: (token: string) => void;
+  testSheetsConnection: (overrideUrl?: string) => Promise<boolean>;
+  pushToGoogleSheets: (silent?: boolean) => Promise<boolean>;
+  pullFromGoogleSheets: () => Promise<boolean>;
+  disconnectSheets: () => void;
   toasts: ToastMessage[];
   dismissToast: (id: string) => void;
   pushToast: (text: string, tone?: ToastMessage['tone']) => void;
@@ -220,6 +262,14 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(() => loadInitialState());
+  const [sheetsConfig, setSheetsConfig] = useState<SheetsSyncConfig>(() => loadInitialSheetsConfig());
+  const [sheetsToken, setSheetsToken] = useState<string>('');
+  const [sheetsSyncStatus, setSheetsSyncStatus] = useState<'idle' | 'syncing' | 'error'>('idle');
+  const [sheetsLogs, setSheetsLogs] = useState<SheetsSyncLog[]>([]);
+  const skipNextAutoSyncRef = useRef<boolean>(true);
+  const stateRef = useRef<PersistedState>(state);
+  stateRef.current = state;
+
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => loadInitialUser());
   const [activeScreen, setActiveScreenState] = useState<ScreenId>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1210,6 +1260,174 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   }, []);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(SHEETS_CONFIG_KEY, JSON.stringify(sheetsConfig));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [sheetsConfig]);
+
+  const appendSheetsLog = useCallback(
+    (direction: SheetsSyncLog['direction'], ok: boolean, message: string) => {
+      setSheetsLogs((prev) => [
+        { id: makeId('slog'), time: getCurrentTimeHHMM(), direction, ok, message },
+        ...prev.slice(0, 14),
+      ]);
+    },
+    []
+  );
+
+  const updateSheetsConfig = useCallback((patch: Partial<SheetsSyncConfig>) => {
+    setSheetsConfig((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const testSheetsConnection = useCallback(
+    async (overrideUrl?: string): Promise<boolean> => {
+      const targetUrl = overrideUrl ?? sheetsConfig.webAppUrl;
+      setSheetsSyncStatus('syncing');
+      const res = await pingAppsScript(targetUrl, sheetsToken);
+      if (res.ok) {
+        const sheetName = res.data?.spreadsheetName ?? 'Google Sheet';
+        setSheetsSyncStatus('idle');
+        setSheetsConfig((prev) => ({
+          ...prev,
+          webAppUrl: validateAppsScriptUrl(targetUrl).normalizedUrl ?? prev.webAppUrl,
+          spreadsheetName: sheetName,
+          lastSyncedAt: `19/12/2026 • ${getCurrentTimeHHMM()}`,
+        }));
+        appendSheetsLog('ping', true, `Kết nối thành công tới "${sheetName}"`);
+        pushToast(`Kết nối thành công tới Google Sheet: ${sheetName}`, 'success');
+        return true;
+      }
+      setSheetsSyncStatus('error');
+      const msg = res.error ?? 'Kết nối Google Sheets thất bại';
+      appendSheetsLog('ping', false, msg);
+      pushToast(msg, 'error');
+      return false;
+    },
+    [sheetsConfig.webAppUrl, sheetsToken, appendSheetsLog, pushToast]
+  );
+
+  const pushToGoogleSheets = useCallback(
+    async (silent = false): Promise<boolean> => {
+      const urlCheck = validateAppsScriptUrl(sheetsConfig.webAppUrl);
+      if (!urlCheck.valid || !urlCheck.normalizedUrl) {
+        if (!silent) pushToast(urlCheck.error ?? 'Chưa cấu hình URL Apps Script', 'warning');
+        return false;
+      }
+      setSheetsSyncStatus('syncing');
+      const res = await pushStateToAppsScript(urlCheck.normalizedUrl, stateRef.current, sheetsToken);
+      if (res.ok) {
+        const tabs = res.data?.writtenTabs ?? 8;
+        const sheetName = res.data?.spreadsheetName ?? sheetsConfig.spreadsheetName ?? 'Google Sheet';
+        setSheetsSyncStatus('idle');
+        setSheetsConfig((prev) => ({
+          ...prev,
+          spreadsheetName: sheetName,
+          lastSyncedAt: `19/12/2026 • ${getCurrentTimeHHMM()}`,
+        }));
+        appendSheetsLog('push', true, `Đã đồng bộ ${tabs} bảng lên "${sheetName}"`);
+        if (!silent) {
+          pushToast(`Đã đẩy toàn bộ ${tabs} bảng dữ liệu lên Google Sheets`, 'success');
+        }
+        return true;
+      }
+      setSheetsSyncStatus('error');
+      const msg = res.error ?? 'Không thể đẩy dữ liệu lên Google Sheets';
+      appendSheetsLog('push', false, msg);
+      if (!silent) pushToast(msg, 'error');
+      return false;
+    },
+    [sheetsConfig.webAppUrl, sheetsConfig.spreadsheetName, sheetsToken, appendSheetsLog, pushToast]
+  );
+
+  const pullFromGoogleSheets = useCallback(async (): Promise<boolean> => {
+    const urlCheck = validateAppsScriptUrl(sheetsConfig.webAppUrl);
+    if (!urlCheck.valid || !urlCheck.normalizedUrl) {
+      pushToast(urlCheck.error ?? 'Chưa cấu hình URL Apps Script', 'warning');
+      return false;
+    }
+    setSheetsSyncStatus('syncing');
+    const res = await pullStateFromAppsScript(urlCheck.normalizedUrl, stateRef.current, sheetsToken);
+    if (res.ok && res.data) {
+      skipNextAutoSyncRef.current = true;
+      setState(res.data.state);
+      const sheetName = res.data.spreadsheetName ?? sheetsConfig.spreadsheetName ?? 'Google Sheet';
+      setSheetsSyncStatus('idle');
+      setSheetsConfig((prev) => ({
+        ...prev,
+        spreadsheetName: sheetName,
+        lastSyncedAt: `19/12/2026 • ${getCurrentTimeHHMM()}`,
+      }));
+      appendSheetsLog('pull', true, `Đã tải dữ liệu mới nhất từ "${sheetName}"`);
+      pushToast(`Đã tải dữ liệu từ Google Sheet: ${sheetName}`, 'success');
+      return true;
+    }
+    setSheetsSyncStatus('error');
+    const msg = res.error ?? 'Không thể tải dữ liệu từ Google Sheets';
+    appendSheetsLog('pull', false, msg);
+    pushToast(msg, 'error');
+    return false;
+  }, [sheetsConfig.webAppUrl, sheetsConfig.spreadsheetName, sheetsToken, appendSheetsLog, pushToast]);
+
+  const disconnectSheets = useCallback(() => {
+    setSheetsConfig({
+      webAppUrl: '',
+      autoSync: true,
+      lastSyncedAt: null,
+      spreadsheetName: null,
+    });
+    setSheetsToken('');
+    setSheetsSyncStatus('idle');
+    pushToast('Đã ngắt kết nối Google Sheets • Chuyển về lưu cục bộ', 'info');
+  }, [pushToast]);
+
+  // Debounced auto-sync triggered ONLY on meaningful business mutations (ignores 1s KDS elapsed timer)
+  const businessSyncSignature = useMemo(
+    () =>
+      JSON.stringify({
+        products: state.products,
+        orders: state.orders,
+        inventory: state.inventory,
+        stocktakeItems: state.stocktakeItems,
+        customers: state.customers,
+        promotions: state.promotions,
+        auditLogs: state.auditLogs,
+        shift: state.shift,
+        tables: state.tables,
+        completedOrdersCount: state.completedOrders.length,
+        nextOrderSeq: state.nextOrderSeq,
+      }),
+    [
+      state.products,
+      state.orders,
+      state.inventory,
+      state.stocktakeItems,
+      state.customers,
+      state.promotions,
+      state.auditLogs,
+      state.shift,
+      state.tables,
+      state.completedOrders.length,
+      state.nextOrderSeq,
+    ]
+  );
+
+  useEffect(() => {
+    if (skipNextAutoSyncRef.current) {
+      skipNextAutoSyncRef.current = false;
+      return;
+    }
+    if (!sheetsConfig.autoSync || !validateAppsScriptUrl(sheetsConfig.webAppUrl).valid) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void pushToGoogleSheets(true);
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [businessSyncSignature, sheetsConfig.autoSync, sheetsConfig.webAppUrl, pushToGoogleSheets]);
+
   const value: AppContextValue = {
     currentUser,
     authStaff: AUTH_STAFF,
@@ -1281,6 +1499,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toggleStaffActive,
     logAudit,
     state,
+    sheetsConfig,
+    sheetsToken,
+    sheetsSyncStatus,
+    sheetsLogs,
+    updateSheetsConfig,
+    setSheetsToken,
+    testSheetsConnection,
+    pushToGoogleSheets,
+    pullFromGoogleSheets,
+    disconnectSheets,
     toasts,
     dismissToast,
     pushToast,

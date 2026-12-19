@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   Clock,
+  Database,
   Flame,
   LogOut,
   Moon,
@@ -39,6 +40,7 @@ const QUICK_LINKS: {
   { id: 'promotions', label: 'Khuyến mãi', desc: 'Voucher & Combo', icon: Tag, accentClass: 'bg-sage-bg text-sage-fg' },
   { id: 'kds', label: 'Quầy Pha chế', desc: 'Màn hình KDS', icon: Flame, accentClass: 'bg-amber-bg text-amber-fg' },
   { id: 'reports', label: 'Báo cáo chi tiết', desc: 'Doanh thu & P&L', icon: BarChart3, accentClass: 'bg-surface-soft text-ink' },
+  { id: 'sheets', label: 'Google Sheets DB', desc: 'Đồng bộ Apps Script', icon: Database, accentClass: 'bg-sage-bg text-sage-fg' },
 ];
 
 export const OverviewScreen: React.FC = () => {
