@@ -1,0 +1,6 @@
+{
+  "name": "Chill Coffee POS",
+  "description": "Hệ thống quản lý quán cà phê Chill Coffee POS tích hợp bán hàng, sơ đồ bàn, KDS, thực đơn & công thức, kho, CRM, khuyến mãi, quản lý ca, báo cáo doanh thu và chống thất thoát.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

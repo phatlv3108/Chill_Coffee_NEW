@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chill Coffee — Khách hàng &amp; Hạng thành viên</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84b8b8ee50731998===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F7F3EE',
+        'pure-white': '#FFFFFF',
+        'roasted-coffee': '#5C3A21',
+        'sage-green': '#5B7F5E',
+        'deep-espresso': '#2C1E16',
+        'coffee-tint': '#FFEDE4',
+        'coffee-soft': '#F1DFD5',
+        'coffee-border': '#D4C3B9',
+        'coffee-muted': '#6D5A50',
+        'coffee-subtle': '#877368',
+        'espresso-surface': '#3D2D24',
+        'espresso-border': '#54433A',
+        'sage-tint': '#D3FBD3',
+        'sage-dark': '#2C4E31',
+        'sage-hover': '#436647',
+        'amber-warm': '#D97736',
+        'amber-tint': '#FFF1E6',
+        'amber-dark': '#8A4516',
+        'kds-bg': '#1C1613',
+        'kds-card': '#2A211C',
+        'kds-surface': '#382C25',
+        'kds-border': '#4A3B32',
+        'kds-text': '#F7F3EE',
+        'kds-muted': '#C7B8AE',
+        'kds-amber': '#F59E0B',
+        'kds-red': '#B91C1C',
+        'error': '#BA1A1A',
+        'error-tint': '#FFDAD6',
+        'light-primary': '#5C3A21',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F3EE',
+        'light-on-surface': '#2C1E16',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-variant': '#6D5A50',
+        'light-outline': '#D4C3B9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-original-href="4f4e06e27a09e1b7===../../theme-dark.css">/* Chill Coffee — Shared Warm Espresso Dark Mode & KDS Light Mode Overrides */
+
+html.dark,
+html.dark body {
+  background-color: #1C1613 !important;
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-warm-cream,
+html.dark [class*="bg-warm-cream/"] {
+  background-color: #1C1613 !important;
+}
+
+html.dark .bg-pure-white,
+html.dark [class*="bg-pure-white/"] {
+  background-color: #2A211C !important;
+}
+
+html.dark .bg-coffee-soft,
+html.dark .bg-coffee-tint {
+  background-color: #382C25 !important;
+}
+
+html.dark .bg-deep-espresso {
+  background-color: #140F0C !important;
+}
+
+html.dark .border-coffee-border,
+html.dark .border-coffee-soft {
+  border-color: #4A3B32 !important;
+}
+
+html.dark .text-deep-espresso {
+  color: #F7F3EE !important;
+}
+
+html.dark .text-coffee-muted,
+html.dark .text-coffee-subtle {
+  color: #C7B8AE !important;
+}
+
+html.dark .text-roasted-coffee {
+  color: #E6A972 !important;
+}
+
+html.dark .bg-roasted-coffee .text-roasted-coffee,
+html.dark .bg-pure-white .bg-roasted-coffee {
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-amber-tint {
+  background-color: #3B2816 !important;
+}
+
+html.dark .text-amber-dark,
+html.dark .text-amber-warm {
+  color: #F59E0B !important;
+}
+
+html.dark .bg-sage-tint {
+  background-color: #1F3322 !important;
+}
+
+html.dark .text-sage-dark {
+  color: #9CE0A6 !important;
+}
+
+html.dark .bg-error-tint {
+  background-color: #3D1A18 !important;
+}
+
+html.dark .text-error {
+  color: #FCA5A5 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #382C25 !important;
+  color: #F7F3EE !important;
+  border-color: #4A3B32 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #C7B8AE !important;
+}
+
+html.dark .hover\:bg-coffee-soft:hover,
+html.dark .hover\:bg-warm-cream:hover {
+  background-color: #382C25 !important;
+}
+
+/* KDS Light Mode Overrides (PhaCheKDS defaults to dark) */
+html.light-kds,
+html.light-kds body,
+html.light-kds .bg-kds-bg {
+  background-color: #F7F3EE !important;
+  color: #2C1E16 !important;
+}
+
+html.light-kds .bg-kds-card {
+  background-color: #FFFFFF !important;
+}
+
+html.light-kds .bg-kds-surface {
+  background-color: #F1DFD5 !important;
+}
+
+html.light-kds .border-kds-border {
+  border-color: #D4C3B9 !important;
+}
+
+html.light-kds .text-kds-text {
+  color: #2C1E16 !important;
+}
+
+html.light-kds .text-kds-muted {
+  color: #6D5A50 !important;
+}
+
+html.light-kds .text-kds-amber {
+  color: #8A4516 !important;
+}
+
+/* Theme Toggle Switch Component */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #54433A;
+  transition: background-color 150ms ease;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-track {
+  background-color: #D97736;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-thumb {
+  transform: translateX(18px);
+}
+</style>
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-espresso font-body antialiased">
+
+  <div class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-[96px_1fr]">
+
+    <!-- 1. Left Vertical Admin Sidebar ("Khách hàng & CRM" active) -->
+    <aside class="bg-deep-espresso text-pure-white min-h-screen flex flex-col items-center justify-between py-gutter-xl px-gutter-sm">
+      <div class="w-full flex flex-col items-center gap-gutter-xl">
+        <div class="flex flex-col items-center gap-gutter-xs text-center">
+          <div class="w-11 h-11 rounded-md bg-roasted-coffee flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px] text-pure-white" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">coffee</span>
+          </div>
+          <span class="font-headline text-label-sm text-pure-white leading-tight" data-design-text-token="label-sm">Chill Coffee</span>
+        </div>
+
+        <nav aria-label="Điều hướng quản trị" class="w-full flex flex-col items-center gap-gutter-sm">
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Tổng quan</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu_book</span>
+            <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Thực đơn &amp; Công thức</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">inventory_2</span>
+            <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Kho nguyên liệu</span>
+          </button>
+
+          <button type="button" aria-current="page" class="w-full py-gutter-md px-gutter-xs rounded-md bg-roasted-coffee text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">loyalty</span>
+            <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Khách hàng &amp; CRM</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Báo cáo</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="w-full flex flex-col items-center gap-gutter-sm pt-gutter-lg border-t border-espresso-border">
+        <button id="theme-toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Chuyển giao diện sáng / tối" class="theme-toggle-btn flex-col gap-1 py-1.5 px-2 rounded-md hover:bg-espresso-surface transition-colors">
+          <span class="theme-toggle-track">
+            <span class="theme-toggle-thumb">
+              <span id="theme-toggle-icon" class="material-symbols-outlined text-[12px] text-deep-espresso" aria-hidden="true">light_mode</span>
+            </span>
+          </span>
+          <span id="theme-toggle-label" class="font-label text-label-sm text-coffee-soft" data-design-text-token="label-sm">Sáng</span>
+        </button>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0akjw_HbXQJK4FoFrBpC0mISDqd3amHax-3f9Ig46OxZWJdsU63B40eAQSrPZKSyyliHVZCu35UtTRblf2Oxn4nlVDAPXqu-MGVwoU3toYTWauDCfc0wjJb-qT2-Xo-K1lkvLA2KL1NeGBOsWowJDO-QKwET_v9VRXL6YleKx69Doy7EPexkk2d5QOdiuUb8qmpCdc8bc5STFLvRk_n2OTiDsEaINPJn2Onb_fSQqQsLxFx8" alt="Quản lý cửa hàng" class="w-10 h-10 rounded-full object-cover border border-espresso-border" data-stitch-original-src="40a7bee152dccec9===../../images/staff_avatar.jpg">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Quản lý</span>
+      </div>
+    </aside>
+
+    <!-- 2. Main CRM Workspace -->
+    <main class="p-page-margin flex flex-col gap-gutter-lg min-w-0">
+
+      <!-- Top Header -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-deep-espresso" data-design-text-token="headline-lg">Khách hàng &amp; Hạng thành viên</h1>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-pure-white border border-coffee-border hover:bg-coffee-soft text-deep-espresso font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Cài đặt quy đổi điểm</span>
+          </button>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-roasted-coffee hover:bg-deep-espresso text-pure-white font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-lg">+ Thêm khách hàng</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Top Tier Overview Cards (4 Bento Cards) -->
+      <section aria-label="Thống kê hạng thành viên" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <article class="bg-pure-white border border-coffee-border rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+          <span class="font-label text-label-md text-coffee-muted" data-design-text-token="label-md">Tổng thành viên</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm flex-wrap">
+            <span class="font-headline text-headline-md text-deep-espresso tabular-nums" data-design-text-token="headline-md">1.248 khách</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm tabular-nums whitespace-nowrap" data-design-text-token="label-sm">+38 tuần này</span>
+          </div>
+        </article>
+
+        <article class="bg-pure-white border border-coffee-border rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+          <span class="font-label text-label-md text-coffee-muted" data-design-text-token="label-md">Hạng Bạc (0 - 500đ)</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm flex-wrap">
+            <span class="font-headline text-headline-md text-deep-espresso tabular-nums" data-design-text-token="headline-md">820 khách</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-warm-cream border border-coffee-border text-coffee-muted font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">65.7%</span>
+          </div>
+        </article>
+
+        <article class="bg-pure-white border border-coffee-border rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+          <span class="font-label text-label-md text-coffee-muted" data-design-text-token="label-md">Hạng Vàng (500 - 2.000đ)</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm flex-wrap">
+            <span class="font-headline text-headline-md text-deep-espresso tabular-nums" data-design-text-token="headline-md">342 khách</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-amber-tint text-amber-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Hạng Vàng</span>
+          </div>
+        </article>
+
+        <article class="bg-deep-espresso border border-amber-warm/60 rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+          <span class="font-label text-label-md text-kds-muted" data-design-text-token="label-md">Hạng VIP Chill (&gt;2.000đ)</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm flex-wrap">
+            <span class="font-headline text-headline-md text-warm-cream tabular-nums" data-design-text-token="headline-md">86 khách</span>
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-espresso-surface border border-kds-amber text-kds-amber font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+              VIP Chill
+            </span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Main 2-Column Layout: Left Table (65%) + Right Customer Detail Drawer (35%) -->
+      <section aria-label="Danh sách và chi tiết khách hàng" class="grid grid-cols-1 lg:grid-cols-[1.85fr_1fr] gap-gutter-lg items-start">
+
+        <!-- Left Table Panel -->
+        <div class="bg-pure-white border border-coffee-border rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Search & Tier Filter -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="relative flex-1 min-w-[240px]">
+              <span class="material-symbols-outlined text-[18px] text-coffee-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <label for="crm-search" class="sr-only font-label text-label-md" data-design-text-token="label-md">Tìm kiếm khách hàng</label>
+              <input id="crm-search" type="search" placeholder="Nhập SĐT hoặc tên..." class="w-full bg-warm-cream border border-coffee-border rounded-md pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-deep-espresso placeholder:text-coffee-muted focus:border-roasted-coffee focus:ring-1 focus:ring-roasted-coffee">
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <label for="tier-filter" class="sr-only font-label text-label-md" data-design-text-token="label-md">Lọc theo hạng</label>
+              <select id="tier-filter" class="bg-warm-cream border border-coffee-border rounded-md px-gutter-md py-gutter-sm font-label text-label-md text-deep-espresso focus:border-roasted-coffee focus:ring-1 focus:ring-roasted-coffee">
+                <option value="all">Tất cả hạng (1.248)</option>
+                <option value="vip">Hạng VIP Chill</option>
+                <option value="gold">Hạng Vàng</option>
+                <option value="silver">Hạng Bạc</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Customer Data Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-coffee-border text-coffee-muted">
+                  <th class="pb-gutter-sm font-label text-label-sm" data-design-text-token="label-sm">Tên khách hàng &amp; SĐT</th>
+                  <th class="pb-gutter-sm font-label text-label-sm" data-design-text-token="label-sm">Hạng thành viên</th>
+                  <th class="pb-gutter-sm font-label text-label-sm text-right" data-design-text-token="label-sm">Điểm tích lũy</th>
+                  <th class="pb-gutter-sm font-label text-label-sm text-right" data-design-text-token="label-sm">Tổng chi tiêu</th>
+                  <th class="pb-gutter-sm font-label text-label-sm text-right" data-design-text-token="label-sm">Lần ghé gần nhất</th>
+                </tr>
+              </thead>
+              <tbody id="crm-table-body" class="divide-y divide-coffee-border">
+
+                <!-- Selected Row: Trần Thảo Vy -->
+                <tr data-tier="gold" data-search="trần thảo vy 0908 123 456" class="crm-row bg-coffee-tint cursor-pointer transition-colors duration-state-change">
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-amber-tint border border-amber-warm/50 text-amber-dark flex items-center justify-center flex-shrink-0">
+                        <span class="font-headline text-label-md" data-design-text-token="label-md">TV</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">Trần Thảo Vy</span>
+                        <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">0908 123 456</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-amber-tint text-amber-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Hạng Vàng</span>
+                  </td>
+                  <td class="py-gutter-md text-right font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">1.420 điểm</td>
+                  <td class="py-gutter-md text-right font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">7.100.000đ</td>
+                  <td class="py-gutter-md text-right font-body text-body-sm text-coffee-muted tabular-nums" data-design-text-token="body-sm">Hôm nay, 14:20</td>
+                </tr>
+
+                <!-- Row 2: Nguyễn Hoàng Nam (VIP Chill) -->
+                <tr data-tier="vip" data-search="nguyễn hoàng nam 0912 889 341" class="crm-row hover:bg-warm-cream cursor-pointer transition-colors duration-state-change">
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-deep-espresso text-amber-warm flex items-center justify-center flex-shrink-0">
+                        <span class="font-headline text-label-md" data-design-text-token="label-md">HN</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">Nguyễn Hoàng Nam</span>
+                        <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">0912 889 341</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <span class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-deep-espresso text-amber-warm font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">
+                      <span class="material-symbols-outlined text-[13px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+                      VIP Chill
+                    </span>
+                  </td>
+                  <td class="py-gutter-md text-right font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">2.860 điểm</td>
+                  <td class="py-gutter-md text-right font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">14.300.000đ</td>
+                  <td class="py-gutter-md text-right font-body text-body-sm text-coffee-muted tabular-nums" data-design-text-token="body-sm">Hôm qua, 09:15</td>
+                </tr>
+
+                <!-- Row 3: Lê Minh Khôi (VIP Chill) -->
+                <tr data-tier="vip" data-search="lê minh khôi 0933 456 789" class="crm-row hover:bg-warm-cream cursor-pointer transition-colors duration-state-change">
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-deep-espresso text-amber-warm flex items-center justify-center flex-shrink-0">
+                        <span class="font-headline text-label-md" data-design-text-token="label-md">MK</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">Lê Minh Khôi</span>
+                        <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">0933 456 789</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <span class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-deep-espresso text-amber-warm font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">
+                      <span class="material-symbols-outlined text-[13px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+                      VIP Chill
+                    </span>
+                  </td>
+                  <td class="py-gutter-md text-right font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">2.140 điểm</td>
+                  <td class="py-gutter-md text-right font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">10.700.000đ</td>
+                  <td class="py-gutter-md text-right font-body text-body-sm text-coffee-muted tabular-nums" data-design-text-token="body-sm">17/12/2026</td>
+                </tr>
+
+                <!-- Row 4: Phạm Ngọc Hân (Hạng Vàng) -->
+                <tr data-tier="gold" data-search="phạm ngọc hân 0977 234 910" class="crm-row hover:bg-warm-cream cursor-pointer transition-colors duration-state-change">
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-amber-tint border border-amber-warm/50 text-amber-dark flex items-center justify-center flex-shrink-0">
+                        <span class="font-headline text-label-md" data-design-text-token="label-md">NH</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">Phạm Ngọc Hân</span>
+                        <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">0977 234 910</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-amber-tint text-amber-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Hạng Vàng</span>
+                  </td>
+                  <td class="py-gutter-md text-right font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">890 điểm</td>
+                  <td class="py-gutter-md text-right font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">4.450.000đ</td>
+                  <td class="py-gutter-md text-right font-body text-body-sm text-coffee-muted tabular-nums" data-design-text-token="body-sm">16/12/2026</td>
+                </tr>
+
+                <!-- Row 5: Võ Thanh Tùng (Hạng Bạc) -->
+                <tr data-tier="silver" data-search="võ thanh tùng 0905 612 804" class="crm-row hover:bg-warm-cream cursor-pointer transition-colors duration-state-change">
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-warm-cream border border-coffee-border text-coffee-muted flex items-center justify-center flex-shrink-0">
+                        <span class="font-headline text-label-md" data-design-text-token="label-md">TT</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">Võ Thanh Tùng</span>
+                        <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">0905 612 804</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-warm-cream border border-coffee-border text-coffee-muted font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Hạng Bạc</span>
+                  </td>
+                  <td class="py-gutter-md text-right font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">340 điểm</td>
+                  <td class="py-gutter-md text-right font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">1.700.000đ</td>
+                  <td class="py-gutter-md text-right font-body text-body-sm text-coffee-muted tabular-nums" data-design-text-token="body-sm">15/12/2026</td>
+                </tr>
+
+                <!-- Row 6: Đặng Thu Hà (Hạng Bạc) -->
+                <tr data-tier="silver" data-search="đặng thu hà 0984 321 555" class="crm-row hover:bg-warm-cream cursor-pointer transition-colors duration-state-change">
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-warm-cream border border-coffee-border text-coffee-muted flex items-center justify-center flex-shrink-0">
+                        <span class="font-headline text-label-md" data-design-text-token="label-md">TH</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">Đặng Thu Hà</span>
+                        <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">0984 321 555</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-gutter-md pr-gutter-sm">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-warm-cream border border-coffee-border text-coffee-muted font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Hạng Bạc</span>
+                  </td>
+                  <td class="py-gutter-md text-right font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">215 điểm</td>
+                  <td class="py-gutter-md text-right font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">1.075.000đ</td>
+                  <td class="py-gutter-md text-right font-body text-body-sm text-coffee-muted tabular-nums" data-design-text-token="body-sm">12/12/2026</td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Customer Detail Drawer (35% width) -->
+        <aside aria-label="Hồ sơ khách hàng chi tiết" class="bg-pure-white border border-coffee-border rounded-xl p-gutter-lg flex flex-col gap-gutter-lg">
+
+          <!-- Profile Header -->
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-14 h-14 rounded-full bg-amber-tint border border-amber-warm text-amber-dark flex items-center justify-center flex-shrink-0">
+              <span class="font-headline text-headline-md" data-design-text-token="headline-md">TV</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-sm flex-wrap">
+                <h2 class="font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">Trần Thảo Vy</h2>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-amber-tint text-amber-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[13px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  Hạng Vàng
+                </span>
+              </div>
+              <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">0908 123 456</span>
+              <span class="font-body text-body-md text-roasted-coffee tabular-nums" data-design-text-token="body-md">1.420 điểm (tương đương 142.000đ)</span>
+            </div>
+          </div>
+
+          <!-- Favorite Drinks -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-coffee-border">
+            <h3 class="font-label text-label-md text-coffee-muted" data-design-text-token="label-md">Gu đồ uống quen thuộc</h3>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <span class="px-gutter-md py-gutter-xs rounded-full bg-warm-cream border border-coffee-border text-deep-espresso font-label text-label-sm" data-design-text-token="label-sm">Cà phê muối (Ít đường)</span>
+              <span class="px-gutter-md py-gutter-xs rounded-full bg-warm-cream border border-coffee-border text-deep-espresso font-label text-label-sm" data-design-text-token="label-sm">Croissant bơ tỏi</span>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-roasted-coffee hover:bg-deep-espresso text-pure-white font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">redeem</span>
+              <span data-design-text-token="label-md">Tặng Voucher</span>
+            </button>
+            <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-pure-white border border-coffee-border hover:bg-coffee-soft text-deep-espresso font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+              <span data-design-text-token="label-md">Điều chỉnh điểm</span>
+            </button>
+          </div>
+
+          <!-- Recent Order History -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-coffee-border">
+            <h3 class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">Lịch sử đơn gần đây</h3>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="bg-warm-cream border border-coffee-border rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">19/12/2026 • 14:20</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm tabular-nums" data-design-text-token="label-sm">+45 điểm</span>
+                </div>
+                <span class="font-body text-body-md text-deep-espresso" data-design-text-token="body-md">2x Cà phê muối, 1x Croissant bơ tỏi</span>
+                <span class="font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">113.000đ</span>
+              </div>
+
+              <div class="bg-warm-cream border border-coffee-border rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">15/12/2026 • 09:45</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm tabular-nums" data-design-text-token="label-sm">+32 điểm</span>
+                </div>
+                <span class="font-body text-body-md text-deep-espresso" data-design-text-token="body-md">1x Cà phê muối (Ít đường), 1x Bạc xỉu</span>
+                <span class="font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">81.000đ</span>
+              </div>
+
+              <div class="bg-warm-cream border border-coffee-border rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-mono text-mono-sm text-coffee-muted tabular-nums" data-design-text-token="mono-sm">10/12/2026 • 16:10</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm tabular-nums" data-design-text-token="label-sm">+50 điểm</span>
+                </div>
+                <span class="font-body text-body-md text-deep-espresso" data-design-text-token="body-md">2x Trà đào cam sả, 1x Croissant bơ tỏi</span>
+                <span class="font-headline text-title-md text-deep-espresso tabular-nums" data-design-text-token="title-md">125.000đ</span>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('crm-search');
+      var tierSelect = document.getElementById('tier-filter');
+      var rows = document.querySelectorAll('.crm-row');
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var tier = tierSelect.value;
+        rows.forEach(function (row) {
+          var rowTier = row.getAttribute('data-tier');
+          var haystack = (row.getAttribute('data-search') || '').toLowerCase();
+          var matchesTier = tier === 'all' || rowTier === tier;
+          var matchesSearch = !q || haystack.indexOf(q) !== -1;
+          row.hidden = !(matchesTier && matchesSearch);
+        });
+      }
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (tierSelect) tierSelect.addEventListener('change', applyFilters);
+
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          rows.forEach(function (r) {
+            r.classList.remove('bg-coffee-tint');
+            r.classList.add('hover:bg-warm-cream');
+          });
+          row.classList.add('bg-coffee-tint');
+          row.classList.remove('hover:bg-warm-cream');
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle-switch');
+      var icon = document.getElementById('theme-toggle-icon');
+      var label = document.getElementById('theme-toggle-label');
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        if (btn) btn.setAttribute('aria-checked', String(dark));
+        if (icon) icon.textContent = dark ? 'dark_mode' : 'light_mode';
+        if (label) label.textContent = dark ? 'Tối' : 'Sáng';
+      }
+      var saved = false;
+      try { saved = localStorage.getItem('chill-coffee-theme') === 'dark'; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = !document.documentElement.classList.contains('dark');
+          applyTheme(next);
+          try { localStorage.setItem('chill-coffee-theme', next ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

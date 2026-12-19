@@ -1,0 +1,606 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chill Coffee — Thanh toán (VietQR)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84b8b8ee50731998===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F7F3EE',
+        'pure-white': '#FFFFFF',
+        'roasted-coffee': '#5C3A21',
+        'sage-green': '#5B7F5E',
+        'deep-espresso': '#2C1E16',
+        'coffee-tint': '#FFEDE4',
+        'coffee-soft': '#F1DFD5',
+        'coffee-border': '#D4C3B9',
+        'coffee-muted': '#6D5A50',
+        'coffee-subtle': '#877368',
+        'espresso-surface': '#3D2D24',
+        'espresso-border': '#54433A',
+        'sage-tint': '#D3FBD3',
+        'sage-dark': '#2C4E31',
+        'sage-hover': '#436647',
+        'amber-warm': '#D97736',
+        'amber-tint': '#FFF1E6',
+        'amber-dark': '#8A4516',
+        'kds-bg': '#1C1613',
+        'kds-card': '#2A211C',
+        'kds-surface': '#382C25',
+        'kds-border': '#4A3B32',
+        'kds-text': '#F7F3EE',
+        'kds-muted': '#C7B8AE',
+        'kds-amber': '#F59E0B',
+        'kds-red': '#B91C1C',
+        'error': '#BA1A1A',
+        'error-tint': '#FFDAD6',
+        'light-primary': '#5C3A21',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F3EE',
+        'light-on-surface': '#2C1E16',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-variant': '#6D5A50',
+        'light-outline': '#D4C3B9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-original-href="4f4e06e27a09e1b7===../../theme-dark.css">/* Chill Coffee — Shared Warm Espresso Dark Mode & KDS Light Mode Overrides */
+
+html.dark,
+html.dark body {
+  background-color: #1C1613 !important;
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-warm-cream,
+html.dark [class*="bg-warm-cream/"] {
+  background-color: #1C1613 !important;
+}
+
+html.dark .bg-pure-white,
+html.dark [class*="bg-pure-white/"] {
+  background-color: #2A211C !important;
+}
+
+html.dark .bg-coffee-soft,
+html.dark .bg-coffee-tint {
+  background-color: #382C25 !important;
+}
+
+html.dark .bg-deep-espresso {
+  background-color: #140F0C !important;
+}
+
+html.dark .border-coffee-border,
+html.dark .border-coffee-soft {
+  border-color: #4A3B32 !important;
+}
+
+html.dark .text-deep-espresso {
+  color: #F7F3EE !important;
+}
+
+html.dark .text-coffee-muted,
+html.dark .text-coffee-subtle {
+  color: #C7B8AE !important;
+}
+
+html.dark .text-roasted-coffee {
+  color: #E6A972 !important;
+}
+
+html.dark .bg-roasted-coffee .text-roasted-coffee,
+html.dark .bg-pure-white .bg-roasted-coffee {
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-amber-tint {
+  background-color: #3B2816 !important;
+}
+
+html.dark .text-amber-dark,
+html.dark .text-amber-warm {
+  color: #F59E0B !important;
+}
+
+html.dark .bg-sage-tint {
+  background-color: #1F3322 !important;
+}
+
+html.dark .text-sage-dark {
+  color: #9CE0A6 !important;
+}
+
+html.dark .bg-error-tint {
+  background-color: #3D1A18 !important;
+}
+
+html.dark .text-error {
+  color: #FCA5A5 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #382C25 !important;
+  color: #F7F3EE !important;
+  border-color: #4A3B32 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #C7B8AE !important;
+}
+
+html.dark .hover\:bg-coffee-soft:hover,
+html.dark .hover\:bg-warm-cream:hover {
+  background-color: #382C25 !important;
+}
+
+/* KDS Light Mode Overrides (PhaCheKDS defaults to dark) */
+html.light-kds,
+html.light-kds body,
+html.light-kds .bg-kds-bg {
+  background-color: #F7F3EE !important;
+  color: #2C1E16 !important;
+}
+
+html.light-kds .bg-kds-card {
+  background-color: #FFFFFF !important;
+}
+
+html.light-kds .bg-kds-surface {
+  background-color: #F1DFD5 !important;
+}
+
+html.light-kds .border-kds-border {
+  border-color: #D4C3B9 !important;
+}
+
+html.light-kds .text-kds-text {
+  color: #2C1E16 !important;
+}
+
+html.light-kds .text-kds-muted {
+  color: #6D5A50 !important;
+}
+
+html.light-kds .text-kds-amber {
+  color: #8A4516 !important;
+}
+
+/* Theme Toggle Switch Component */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #54433A;
+  transition: background-color 150ms ease;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-track {
+  background-color: #D97736;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-thumb {
+  transform: translateX(18px);
+}
+</style>
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-espresso font-body antialiased">
+
+  <!-- Background POS Screen (Non-interactive behind modal) -->
+  <div aria-hidden="true" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-[96px_13fr_7fr] select-none pointer-events-none">
+    <aside class="bg-deep-espresso text-pure-white min-h-screen flex flex-col items-center justify-between py-gutter-xl px-gutter-sm">
+      <div class="w-full flex flex-col items-center gap-gutter-xl">
+        <div class="flex flex-col items-center gap-gutter-xs text-center">
+          <div class="w-11 h-11 rounded-md bg-roasted-coffee flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px] text-pure-white" style="font-variation-settings: &#39;FILL&#39; 1;">coffee</span>
+          </div>
+          <span class="font-headline text-label-sm text-pure-white leading-tight" data-design-text-token="label-sm">Chill Coffee</span>
+        </div>
+        <div class="w-full flex flex-col items-center gap-gutter-sm">
+          <div class="w-full py-gutter-md px-gutter-xs rounded-md bg-roasted-coffee text-pure-white flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">point_of_sale</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Bán hàng</span>
+          </div>
+          <div class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px]">table_restaurant</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Sơ đồ bàn</span>
+          </div>
+          <div class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px]">coffee_maker</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Pha chế (KDS)</span>
+          </div>
+        </div>
+      </div>
+      <div class="w-full flex flex-col items-center gap-gutter-xs pt-gutter-lg border-t border-espresso-border">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0akjw_HbXQJK4FoFrBpC0mISDqd3amHax-3f9Ig46OxZWJdsU63B40eAQSrPZKSyyliHVZCu35UtTRblf2Oxn4nlVDAPXqu-MGVwoU3toYTWauDCfc0wjJb-qT2-Xo-K1lkvLA2KL1NeGBOsWowJDO-QKwET_v9VRXL6YleKx69Doy7EPexkk2d5QOdiuUb8qmpCdc8bc5STFLvRk_n2OTiDsEaINPJn2Onb_fSQqQsLxFx8" alt class="w-10 h-10 rounded-full object-cover border border-espresso-border" data-stitch-original-src="40a7bee152dccec9===../../images/staff_avatar.jpg">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Ca sáng</span>
+      </div>
+    </aside>
+
+    <div class="bg-warm-cream p-page-margin flex flex-col gap-gutter-lg min-w-0">
+      <div class="grid grid-cols-3 gap-gutter-lg">
+        <div class="bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0nuePVpufCSBoTnGRt_24uAFOzW3XDPaEtCkDIzbdM5rbXpf3P4JNhSWZhA2JFT1N7ccmoVJpv9cNNgYluW0shQ_PsVuJbDxMb1j2IhqE7tyjmBksej2onlMoMJXzOVQo2QlJKyW1zlaMT3zeS0ph9543N-1MOrJU1mXipRkQhGxGwuTMNCDwQBTW11JM6jtnb2EIkdaA1DhePXfLbrkQy6XkQr8D_twZl1v_Ytc10a0Wyxw" alt class="w-full aspect-square rounded-md object-cover" data-stitch-original-src="3af50b36ba44f5d8===../../images/ca_phe_muoi.jpg">
+          <span class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Cà phê muối</span>
+        </div>
+        <div class="bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDN1msl0obZ7lsRXg3ZJD9tiwUoXgJNUkVOEMhiobeyzdayU1wA58FPcsUFmY9TGdz98Tvco_c1SVBiFH9FaNYXcIXsXYENW1QdI6Jk-J89QqUcIFJrfkqI3Zg7xLUOyh-li0Ja9TBySDGcjLDEhE67DWeu15PtU6vuarNUg8wnLzs8Ia2h9mQCK0VZKhlf7Yp40-bGG-nvWNvfaEBIkLJ3oSZGukmleon8Y2Bup1MfsZdeoJ5N_2RKmcY" alt class="w-full aspect-square rounded-md object-cover" data-stitch-original-src="11adaa4a27af7ce9===../../images/bac_xiu_kem_trung.jpg">
+          <span class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Bạc xỉu kem trứng</span>
+        </div>
+        <div class="bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDuTDpvQqjQ_kOO_YJVhWIrmbUOpqk3-sN0dwUP9XHN1jbkPT_h6j0MGCN7-ZkZlhz3Q51nGDyIJZthZ4uV2L4M_BfJuFqRa9Us0AU4ROTKOAo5qizVGJywfmqp-x-ksbsZmvGCJQ-lujfuyXl05n6Dk65oae0zw006fLGMbEDXzHyhndB-j7OWaOopOI_JJnSUJVu9IEhfaO6DkJsPAj-hKhLdYwOaNxsu8LX4JIDHQW4YgOQy" alt class="w-full aspect-square rounded-md object-cover" data-stitch-original-src="72d23e136a1c732a===../../images/matcha_latte.jpg">
+          <span class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Matcha Latte</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-pure-white border-l border-coffee-border min-h-screen p-gutter-xl"></div>
+  </div>
+
+  <!-- Split-Screen Checkout Modal Backdrop -->
+  <div class="fixed inset-0 z-40 bg-deep-espresso/50 flex items-center justify-center p-gutter-xl">
+    <section role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" class="w-full max-w-5xl bg-pure-white rounded-xl border border-coffee-border shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+
+      <!-- Left Column (50%): Order Summary, Payment Tabs & Print Toggles -->
+      <div class="p-gutter-xl flex flex-col justify-between gap-gutter-lg bg-pure-white">
+
+        <div class="flex flex-col gap-gutter-lg">
+          <!-- Order Receipt Header -->
+          <header class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-coffee-soft">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[24px] text-roasted-coffee" aria-hidden="true">receipt_long</span>
+              <h1 id="checkout-modal-title" class="font-headline text-headline-md text-deep-espresso tabular-nums" data-design-text-token="headline-md">Đơn #0128 - Bàn 04</h1>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <button id="theme-toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Chuyển giao diện sáng / tối" class="theme-toggle-btn px-2 py-1 rounded-full hover:bg-coffee-soft transition-colors">
+                <span class="theme-toggle-track">
+                  <span class="theme-toggle-thumb">
+                    <span id="theme-toggle-icon" class="material-symbols-outlined text-[12px] text-deep-espresso" aria-hidden="true">light_mode</span>
+                  </span>
+                </span>
+              </button>
+              <span class="px-gutter-md py-gutter-xs rounded-full bg-coffee-tint text-roasted-coffee font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Tại quán</span>
+            </div>
+          </header>
+
+          <!-- Ordered Drinks List -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">1x Cà phê muối</span>
+                <span class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Size L • 50% Đường • Ít đá • +Trân châu trắng</span>
+              </div>
+              <span class="font-label text-label-lg text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="label-lg">49.000đ</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">1x Bạc xỉu kem trứng</span>
+                <span class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Size M • Ít ngọt • Đá riêng</span>
+              </div>
+              <span class="font-label text-label-lg text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="label-lg">45.000đ</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">1x Matcha Latte</span>
+                <span class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Size L • 50% Đường • Ít đá • +Kem cheese</span>
+              </div>
+              <span class="font-label text-label-lg text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="label-lg">63.000đ</span>
+            </div>
+          </div>
+
+          <!-- Subtotal, Voucher & Huge Total -->
+          <div class="pt-gutter-md border-t border-coffee-soft flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Tạm tính</span>
+              <span class="font-label text-label-lg text-deep-espresso tabular-nums" data-design-text-token="label-lg">157.000đ</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Ưu đãi (CHILL15)</span>
+              <span class="font-label text-label-lg text-sage-dark tabular-nums" data-design-text-token="label-lg">-15.000đ</span>
+            </div>
+            <div class="mt-gutter-xs p-gutter-md rounded-md bg-warm-cream border border-coffee-border flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">Khách cần trả</span>
+              <span class="font-headline text-headline-lg text-roasted-coffee tabular-nums" data-design-text-token="headline-lg">142.000đ</span>
+            </div>
+          </div>
+
+          <!-- 3 Large Payment Method Selector Tabs -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-coffee-muted" data-design-text-token="label-md">Phương thức thanh toán</span>
+            <div role="tablist" aria-label="Phương thức thanh toán" class="grid grid-cols-3 gap-gutter-sm">
+              <button type="button" role="tab" aria-selected="false" class="pay-tab py-gutter-md px-gutter-sm rounded-md border border-coffee-border bg-warm-cream text-deep-espresso hover:bg-coffee-soft flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+                <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Tiền mặt</span>
+              </button>
+
+              <button type="button" role="tab" aria-selected="true" class="pay-tab py-gutter-md px-gutter-sm rounded-md border border-roasted-coffee bg-roasted-coffee text-pure-white flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_2</span>
+                <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Chuyển khoản VietQR</span>
+              </button>
+
+              <button type="button" role="tab" aria-selected="false" class="pay-tab py-gutter-md px-gutter-sm rounded-md border border-coffee-border bg-warm-cream text-deep-espresso hover:bg-coffee-soft flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">credit_card</span>
+                <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Thẻ / Ví điện tử</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Print Toggles Footer -->
+        <div class="pt-gutter-md border-t border-coffee-soft flex flex-wrap items-center justify-between gap-gutter-md">
+          <button type="button" role="switch" aria-checked="true" class="print-toggle inline-flex items-center gap-gutter-sm cursor-pointer">
+            <span class="toggle-track w-11 h-6 rounded-full bg-roasted-coffee p-0.5 flex items-center justify-end transition-colors duration-state-change">
+              <span class="w-5 h-5 rounded-full bg-pure-white"></span>
+            </span>
+            <span class="font-label text-label-md text-deep-espresso" data-design-text-token="label-md">In hóa đơn (Bill)</span>
+          </button>
+
+          <button type="button" role="switch" aria-checked="true" class="print-toggle inline-flex items-center gap-gutter-sm cursor-pointer">
+            <span class="toggle-track w-11 h-6 rounded-full bg-roasted-coffee p-0.5 flex items-center justify-end transition-colors duration-state-change">
+              <span class="w-5 h-5 rounded-full bg-pure-white"></span>
+            </span>
+            <span class="font-label text-label-md text-deep-espresso" data-design-text-token="label-md">In tem dán ly</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Right Column (50%, Light Cream Card #F7F3EE): Dynamic VietQR & Confirm CTA -->
+      <div class="p-gutter-xl bg-warm-cream border-l border-coffee-border flex flex-col justify-between gap-gutter-lg">
+
+        <!-- Close Button Row -->
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-coffee-muted" data-design-text-token="label-md">Quét mã để thanh toán</span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Đóng cửa sổ" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-pure-white border border-coffee-border text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Centered Dynamic VietQR Card -->
+        <div class="flex flex-col items-center gap-gutter-md">
+          <div class="w-full max-w-xs bg-pure-white rounded-lg border border-coffee-border p-gutter-lg flex flex-col items-center gap-gutter-md">
+            <!-- Bank & VietQR Header -->
+            <div class="w-full flex items-center justify-between pb-gutter-sm border-b border-coffee-soft">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-6 h-6 rounded-sm bg-roasted-coffee text-pure-white inline-flex items-center justify-center font-headline text-label-sm" data-design-text-token="label-sm">V</span>
+                <span class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">VietQR</span>
+              </div>
+              <span class="font-label text-label-sm text-coffee-muted" data-design-text-token="label-sm">Techcombank</span>
+            </div>
+
+            <!-- Crisp SVG QR Matrix -->
+            <div class="p-gutter-sm rounded-md bg-pure-white border border-coffee-soft">
+              <svg viewBox="0 0 120 120" class="w-44 h-44 text-deep-espresso" role="img" aria-label="Mã QR thanh toán VietQR 142.000đ">
+                <rect width="120" height="120" fill="#FFFFFF"></rect>
+                <!-- Top-left finder -->
+                <rect x="8" y="8" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="4"></rect>
+                <rect x="16" y="16" width="12" height="12" rx="1.5" fill="currentColor"></rect>
+                <!-- Top-right finder -->
+                <rect x="84" y="8" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="4"></rect>
+                <rect x="92" y="16" width="12" height="12" rx="1.5" fill="currentColor"></rect>
+                <!-- Bottom-left finder -->
+                <rect x="8" y="84" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="4"></rect>
+                <rect x="16" y="92" width="12" height="12" rx="1.5" fill="currentColor"></rect>
+                <!-- Data modules -->
+                <rect x="44" y="10" width="6" height="6" fill="currentColor"></rect>
+                <rect x="56" y="10" width="6" height="6" fill="currentColor"></rect>
+                <rect x="68" y="10" width="6" height="6" fill="currentColor"></rect>
+                <rect x="44" y="22" width="12" height="6" fill="currentColor"></rect>
+                <rect x="62" y="22" width="6" height="6" fill="currentColor"></rect>
+                <rect x="50" y="34" width="6" height="6" fill="currentColor"></rect>
+                <rect x="68" y="34" width="12" height="6" fill="currentColor"></rect>
+                <rect x="10" y="46" width="6" height="6" fill="currentColor"></rect>
+                <rect x="22" y="46" width="12" height="6" fill="currentColor"></rect>
+                <rect x="44" y="46" width="6" height="6" fill="currentColor"></rect>
+                <rect x="56" y="46" width="12" height="6" fill="currentColor"></rect>
+                <rect x="74" y="46" width="6" height="6" fill="currentColor"></rect>
+                <rect x="92" y="46" width="12" height="6" fill="currentColor"></rect>
+                <rect x="10" y="58" width="12" height="6" fill="currentColor"></rect>
+                <rect x="34" y="58" width="6" height="6" fill="currentColor"></rect>
+                <rect x="50" y="58" width="6" height="6" fill="currentColor"></rect>
+                <rect x="68" y="58" width="6" height="6" fill="currentColor"></rect>
+                <rect x="86" y="58" width="6" height="6" fill="currentColor"></rect>
+                <rect x="104" y="58" width="6" height="6" fill="currentColor"></rect>
+                <rect x="16" y="70" width="6" height="6" fill="currentColor"></rect>
+                <rect x="28" y="70" width="12" height="6" fill="currentColor"></rect>
+                <rect x="44" y="70" width="12" height="6" fill="currentColor"></rect>
+                <rect x="62" y="70" width="6" height="6" fill="currentColor"></rect>
+                <rect x="74" y="70" width="12" height="6" fill="currentColor"></rect>
+                <rect x="98" y="70" width="12" height="6" fill="currentColor"></rect>
+                <rect x="44" y="84" width="6" height="6" fill="currentColor"></rect>
+                <rect x="56" y="84" width="12" height="6" fill="currentColor"></rect>
+                <rect x="80" y="84" width="6" height="6" fill="currentColor"></rect>
+                <rect x="92" y="84" width="12" height="6" fill="currentColor"></rect>
+                <rect x="44" y="96" width="12" height="6" fill="currentColor"></rect>
+                <rect x="68" y="96" width="6" height="6" fill="currentColor"></rect>
+                <rect x="86" y="96" width="12" height="6" fill="currentColor"></rect>
+                <rect x="50" y="106" width="12" height="6" fill="currentColor"></rect>
+                <rect x="74" y="106" width="6" height="6" fill="currentColor"></rect>
+                <rect x="98" y="106" width="12" height="6" fill="currentColor"></rect>
+              </svg>
+            </div>
+
+            <!-- Account Details -->
+            <div class="w-full flex flex-col gap-gutter-xs text-center">
+              <span class="font-headline text-title-md text-deep-espresso" data-design-text-token="title-md">CHILL COFFEE</span>
+              <span class="font-headline text-headline-md text-roasted-coffee tabular-nums" data-design-text-token="headline-md">142.000đ</span>
+              <span class="font-mono text-mono-sm text-coffee-muted" data-design-text-token="mono-sm">Nội dung: CHILL 0128</span>
+            </div>
+          </div>
+
+          <!-- Live Status Pill -->
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-sage-tint text-sage-dark">
+            <span class="w-2.5 h-2.5 rounded-full bg-sage-green animate-pulse" aria-hidden="true"></span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Đang chờ nhận tiền tự động...</span>
+          </div>
+        </div>
+
+        <!-- Bottom Right Primary Sage Green Confirmation Button -->
+        <button data-component-id="button-checkout" data-component-type="button" data-component-variant="primary" type="button" class="w-full py-gutter-md px-gutter-xl rounded-md bg-sage-green text-pure-white font-headline text-headline-md hover:bg-sage-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-dark flex items-center justify-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="headline-md">Xác nhận đã thu tiền</span>
+        </button>
+
+      </div>
+
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.pay-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.pay-tab').forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('border-roasted-coffee', 'bg-roasted-coffee', 'text-pure-white');
+            t.classList.add('border-coffee-border', 'bg-warm-cream', 'text-deep-espresso');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.remove('border-coffee-border', 'bg-warm-cream', 'text-deep-espresso');
+          tab.classList.add('border-roasted-coffee', 'bg-roasted-coffee', 'text-pure-white');
+        });
+      });
+
+      document.querySelectorAll('.print-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var on = btn.getAttribute('aria-checked') === 'true';
+          var next = !on;
+          btn.setAttribute('aria-checked', String(next));
+          var track = btn.querySelector('.toggle-track');
+          if (next) {
+            track.classList.remove('bg-coffee-border', 'justify-start');
+            track.classList.add('bg-roasted-coffee', 'justify-end');
+          } else {
+            track.classList.remove('bg-roasted-coffee', 'justify-end');
+            track.classList.add('bg-coffee-border', 'justify-start');
+          }
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle-switch');
+      var icon = document.getElementById('theme-toggle-icon');
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        if (btn) btn.setAttribute('aria-checked', String(dark));
+        if (icon) icon.textContent = dark ? 'dark_mode' : 'light_mode';
+      }
+      var saved = false;
+      try { saved = localStorage.getItem('chill-coffee-theme') === 'dark'; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = !document.documentElement.classList.contains('dark');
+          applyTheme(next);
+          try { localStorage.setItem('chill-coffee-theme', next ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,587 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chill Coffee — Pha chế (KDS)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84b8b8ee50731998===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F7F3EE',
+        'pure-white': '#FFFFFF',
+        'roasted-coffee': '#5C3A21',
+        'sage-green': '#5B7F5E',
+        'deep-espresso': '#2C1E16',
+        'coffee-tint': '#FFEDE4',
+        'coffee-soft': '#F1DFD5',
+        'coffee-border': '#D4C3B9',
+        'coffee-muted': '#6D5A50',
+        'coffee-subtle': '#877368',
+        'espresso-surface': '#3D2D24',
+        'espresso-border': '#54433A',
+        'sage-tint': '#D3FBD3',
+        'sage-dark': '#2C4E31',
+        'sage-hover': '#436647',
+        'amber-warm': '#D97736',
+        'amber-tint': '#FFF1E6',
+        'amber-dark': '#8A4516',
+        'kds-bg': '#1C1613',
+        'kds-card': '#2A211C',
+        'kds-surface': '#382C25',
+        'kds-border': '#4A3B32',
+        'kds-text': '#F7F3EE',
+        'kds-muted': '#C7B8AE',
+        'kds-amber': '#F59E0B',
+        'kds-red': '#B91C1C',
+        'error': '#BA1A1A',
+        'error-tint': '#FFDAD6',
+        'light-primary': '#5C3A21',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F3EE',
+        'light-on-surface': '#2C1E16',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-variant': '#6D5A50',
+        'light-outline': '#D4C3B9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-original-href="4f4e06e27a09e1b7===../../theme-dark.css">/* Chill Coffee — Shared Warm Espresso Dark Mode & KDS Light Mode Overrides */
+
+html.dark,
+html.dark body {
+  background-color: #1C1613 !important;
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-warm-cream,
+html.dark [class*="bg-warm-cream/"] {
+  background-color: #1C1613 !important;
+}
+
+html.dark .bg-pure-white,
+html.dark [class*="bg-pure-white/"] {
+  background-color: #2A211C !important;
+}
+
+html.dark .bg-coffee-soft,
+html.dark .bg-coffee-tint {
+  background-color: #382C25 !important;
+}
+
+html.dark .bg-deep-espresso {
+  background-color: #140F0C !important;
+}
+
+html.dark .border-coffee-border,
+html.dark .border-coffee-soft {
+  border-color: #4A3B32 !important;
+}
+
+html.dark .text-deep-espresso {
+  color: #F7F3EE !important;
+}
+
+html.dark .text-coffee-muted,
+html.dark .text-coffee-subtle {
+  color: #C7B8AE !important;
+}
+
+html.dark .text-roasted-coffee {
+  color: #E6A972 !important;
+}
+
+html.dark .bg-roasted-coffee .text-roasted-coffee,
+html.dark .bg-pure-white .bg-roasted-coffee {
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-amber-tint {
+  background-color: #3B2816 !important;
+}
+
+html.dark .text-amber-dark,
+html.dark .text-amber-warm {
+  color: #F59E0B !important;
+}
+
+html.dark .bg-sage-tint {
+  background-color: #1F3322 !important;
+}
+
+html.dark .text-sage-dark {
+  color: #9CE0A6 !important;
+}
+
+html.dark .bg-error-tint {
+  background-color: #3D1A18 !important;
+}
+
+html.dark .text-error {
+  color: #FCA5A5 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #382C25 !important;
+  color: #F7F3EE !important;
+  border-color: #4A3B32 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #C7B8AE !important;
+}
+
+html.dark .hover\:bg-coffee-soft:hover,
+html.dark .hover\:bg-warm-cream:hover {
+  background-color: #382C25 !important;
+}
+
+/* KDS Light Mode Overrides (PhaCheKDS defaults to dark) */
+html.light-kds,
+html.light-kds body,
+html.light-kds .bg-kds-bg {
+  background-color: #F7F3EE !important;
+  color: #2C1E16 !important;
+}
+
+html.light-kds .bg-kds-card {
+  background-color: #FFFFFF !important;
+}
+
+html.light-kds .bg-kds-surface {
+  background-color: #F1DFD5 !important;
+}
+
+html.light-kds .border-kds-border {
+  border-color: #D4C3B9 !important;
+}
+
+html.light-kds .text-kds-text {
+  color: #2C1E16 !important;
+}
+
+html.light-kds .text-kds-muted {
+  color: #6D5A50 !important;
+}
+
+html.light-kds .text-kds-amber {
+  color: #8A4516 !important;
+}
+
+/* Theme Toggle Switch Component */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #54433A;
+  transition: background-color 150ms ease;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-track {
+  background-color: #D97736;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-thumb {
+  transform: translateX(18px);
+}
+</style>
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-kds-bg text-kds-text font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Top Slim Status Bar -->
+  <header class="bg-kds-card border-b border-kds-border px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-lg">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-9 h-9 rounded-md bg-roasted-coffee text-kds-text inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">coffee_maker</span>
+        </span>
+        <h1 class="font-headline text-headline-md text-kds-text" data-design-text-token="headline-md">Chill Coffee • Quầy Pha Chế</h1>
+      </div>
+
+      <div class="px-gutter-md py-gutter-xs rounded-md bg-kds-surface border border-kds-border flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-[18px] text-kds-amber" aria-hidden="true">schedule</span>
+        <span class="font-mono text-title-md text-kds-text tabular-nums" data-design-text-token="title-md">15:34</span>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <nav aria-label="Trạng thái đơn pha chế" class="flex items-center gap-gutter-sm">
+      <button type="button" aria-pressed="true" class="kds-tab px-gutter-lg py-gutter-sm rounded-full bg-roasted-coffee text-pure-white font-label text-label-md transition-colors duration-state-change whitespace-nowrap">
+        <span data-design-text-token="label-md">Đang chờ (6)</span>
+      </button>
+      <button type="button" aria-pressed="false" class="kds-tab px-gutter-lg py-gutter-sm rounded-full bg-kds-surface text-kds-muted border border-kds-border hover:text-kds-text font-label text-label-md transition-colors duration-state-change whitespace-nowrap">
+        <span data-design-text-token="label-md">Đang làm (2)</span>
+      </button>
+      <button type="button" aria-pressed="false" class="kds-tab px-gutter-lg py-gutter-sm rounded-full bg-kds-surface text-kds-muted border border-kds-border hover:text-kds-text font-label text-label-md transition-colors duration-state-change whitespace-nowrap">
+        <span data-design-text-token="label-md">Đã xong</span>
+      </button>
+    </nav>
+
+    <!-- Quick Actions: Theme Toggle & Out of Stock Alert -->
+    <div class="flex items-center gap-gutter-sm">
+      <button id="theme-toggle-switch" type="button" role="switch" aria-checked="true" aria-label="Chuyển giao diện sáng / tối" class="theme-toggle-btn px-gutter-sm py-gutter-xs rounded-md bg-kds-surface border border-kds-border hover:border-kds-amber transition-colors">
+        <span class="theme-toggle-track">
+          <span class="theme-toggle-thumb">
+            <span id="theme-toggle-icon" class="material-symbols-outlined text-[12px] text-deep-espresso" aria-hidden="true">dark_mode</span>
+          </span>
+        </span>
+        <span id="theme-toggle-label" class="font-label text-label-sm text-kds-text" data-design-text-token="label-sm">Tối</span>
+      </button>
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-kds-surface text-kds-text border border-kds-border hover:border-kds-amber font-label text-label-md transition-colors duration-state-change whitespace-nowrap">
+        <span class="material-symbols-outlined text-[18px] text-kds-amber" aria-hidden="true">inventory_2</span>
+        <span data-design-text-token="label-md">Báo hết nguyên liệu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 4-Column Order Ticket Grid (Oldest to Newest) -->
+  <main class="flex-1 p-page-margin">
+    <section aria-label="Danh sách phiếu pha chế" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+
+      <!-- Ticket 1: Overdue (>10 mins) - Red Header Strip -->
+      <article class="kds-ticket h-full bg-kds-card rounded-lg border border-kds-border overflow-hidden flex flex-col justify-between">
+        <div class="flex flex-col">
+          <header class="bg-kds-red text-pure-white px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">#0125</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-kds-bg/40 font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">timer</span>
+                12:15
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm uppercase tracking-wide" data-design-text-token="label-sm">TẠI QUÁN - Bàn 02</span>
+              <span class="font-mono text-mono-sm opacity-90 tabular-nums" data-design-text-token="mono-sm">15:22</span>
+            </div>
+          </header>
+
+          <!-- Ticket Items -->
+          <div class="p-gutter-lg flex flex-col gap-gutter-md">
+            <button type="button" class="kds-item text-left pb-gutter-md border-b border-kds-border flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">2x</span>
+                <span class="font-headline text-title-lg text-kds-text" data-design-text-token="title-lg">Cà phê muối - Size L</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9" data-design-text-token="label-md">50% Đường • Ít đá • +Kem cheese</p>
+              <p class="font-body text-body-sm text-kds-muted italic pl-9" data-design-text-token="body-sm">&#34;Khách không lấy ống hút&#34;</p>
+            </button>
+
+            <button type="button" class="kds-item text-left flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">1x</span>
+                <span class="font-headline text-title-lg text-kds-text" data-design-text-token="title-lg">Trà đào cam sả - Size M</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9" data-design-text-token="label-md">70% Đường • Ít đá</p>
+            </button>
+          </div>
+        </div>
+
+        <footer class="p-gutter-md border-t border-kds-border">
+          <button data-component-id="button-checkout" data-component-type="button" data-component-variant="primary" type="button" class="kds-done-btn w-full py-gutter-md px-gutter-lg rounded-md bg-sage-green hover:bg-sage-hover text-pure-white font-headline text-headline-md flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">done_all</span>
+            <span data-design-text-token="headline-md">Hoàn thành đơn</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Ticket 2: Warning (5-10 mins) - Amber Header Strip -->
+      <article class="kds-ticket h-full bg-kds-card rounded-lg border border-kds-border overflow-hidden flex flex-col justify-between">
+        <div class="flex flex-col">
+          <header class="bg-kds-amber text-deep-espresso px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">#0126</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-deep-espresso text-pure-white font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">timer</span>
+                06:40
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm uppercase tracking-wide" data-design-text-token="label-sm">MANG VỀ</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">15:27</span>
+            </div>
+          </header>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-md">
+            <button type="button" class="kds-item text-left pb-gutter-md border-b border-kds-border flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">1x</span>
+                <span class="font-headline text-title-lg text-kds-text" data-design-text-token="title-lg">Bạc xỉu kem trứng - Size M</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9" data-design-text-token="label-md">Ít ngọt • Đá riêng</p>
+            </button>
+
+            <button type="button" class="kds-item text-left flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">1x</span>
+                <span class="font-headline text-title-lg text-kds-text" data-design-text-token="title-lg">Caramel Đá xay - Size L</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9" data-design-text-token="label-md">Ít kem tươi • +Trân châu trắng</p>
+            </button>
+          </div>
+        </div>
+
+        <footer class="p-gutter-md border-t border-kds-border">
+          <button data-component-id="button-checkout" data-component-type="button" data-component-variant="primary" type="button" class="kds-done-btn w-full py-gutter-md px-gutter-lg rounded-md bg-sage-green hover:bg-sage-hover text-pure-white font-headline text-headline-md flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">done_all</span>
+            <span data-design-text-token="headline-md">Hoàn thành đơn</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Ticket 3: New (<5 mins) - Sage Green Header Strip -->
+      <article class="kds-ticket h-full bg-kds-card rounded-lg border border-kds-border overflow-hidden flex flex-col justify-between">
+        <div class="flex flex-col">
+          <header class="bg-sage-hover text-pure-white px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">#0127</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-kds-bg/40 font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">timer</span>
+                03:10
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm uppercase tracking-wide" data-design-text-token="label-sm">TẠI QUÁN - Bàn 09</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">15:31</span>
+            </div>
+          </header>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-md">
+            <button type="button" class="kds-item text-left pb-gutter-md border-b border-kds-border flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">1x</span>
+                <span class="font-headline text-title-lg text-kds-text text-balance" data-design-text-token="title-lg">Trà sữa Oolong nướng - Size M</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9 text-balance" data-design-text-token="label-md">50% Đường • Ít đá • +Trân châu trắng</p>
+              <p class="font-body text-body-sm text-kds-muted italic pl-9" data-design-text-token="body-sm">&#34;Pha đậm trà hơn chút&#34;</p>
+            </button>
+
+            <button type="button" class="kds-item text-left flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">2x</span>
+                <span class="font-headline text-title-lg text-kds-text" data-design-text-token="title-lg">Cà phê sữa đá - Size M</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9" data-design-text-token="label-md">Bình thường</p>
+            </button>
+          </div>
+        </div>
+
+        <footer class="p-gutter-md border-t border-kds-border">
+          <button data-component-id="button-checkout" data-component-type="button" data-component-variant="primary" type="button" class="kds-done-btn w-full py-gutter-md px-gutter-lg rounded-md bg-sage-green hover:bg-sage-hover text-pure-white font-headline text-headline-md flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">done_all</span>
+            <span data-design-text-token="headline-md">Hoàn thành đơn</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Ticket 4: New (<5 mins) - Sage Green Header Strip -->
+      <article class="kds-ticket h-full bg-kds-card rounded-lg border border-kds-border overflow-hidden flex flex-col justify-between">
+        <div class="flex flex-col">
+          <header class="bg-sage-hover text-pure-white px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">#0128</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-kds-bg/40 font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">timer</span>
+                01:20
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm uppercase tracking-wide" data-design-text-token="label-sm">TẠI QUÁN - Bàn 04</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">15:33</span>
+            </div>
+          </header>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-md">
+            <button type="button" class="kds-item text-left pb-gutter-md border-b border-kds-border flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">1x</span>
+                <span class="font-headline text-title-lg text-kds-text" data-design-text-token="title-lg">Cà phê muối - Size L</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9 text-balance" data-design-text-token="label-md">50% Đường • Ít đá • +Trân châu trắng</p>
+            </button>
+
+            <button type="button" class="kds-item text-left pb-gutter-md border-b border-kds-border flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">1x</span>
+                <span class="font-headline text-title-lg text-kds-text" data-design-text-token="title-lg">Bạc xỉu kem trứng - Size M</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9" data-design-text-token="label-md">Ít ngọt • Đá riêng</p>
+            </button>
+
+            <button type="button" class="kds-item text-left flex flex-col gap-gutter-xs hover:opacity-85 transition-opacity">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-kds-surface text-kds-text font-headline text-title-md tabular-nums flex-shrink-0" data-design-text-token="title-md">1x</span>
+                <span class="font-headline text-title-lg text-kds-text" data-design-text-token="title-lg">Matcha Latte - Size L</span>
+              </div>
+              <p class="font-label text-label-md text-kds-amber pl-9" data-design-text-token="label-md">50% Đường • Ít đá • +Kem cheese</p>
+            </button>
+          </div>
+        </div>
+
+        <footer class="p-gutter-md border-t border-kds-border">
+          <button data-component-id="button-checkout" data-component-type="button" data-component-variant="primary" type="button" class="kds-done-btn w-full py-gutter-md px-gutter-lg rounded-md bg-sage-green hover:bg-sage-hover text-pure-white font-headline text-headline-md flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">done_all</span>
+            <span data-design-text-token="headline-md">Hoàn thành đơn</span>
+          </button>
+        </footer>
+      </article>
+
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Strike-through individual drink items on click
+      document.querySelectorAll('.kds-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+          item.classList.toggle('line-through');
+          item.classList.toggle('opacity-45');
+        });
+      });
+
+      // Filter tabs
+      document.querySelectorAll('.kds-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.kds-tab').forEach(function (t) {
+            t.setAttribute('aria-pressed', 'false');
+            t.classList.remove('bg-roasted-coffee', 'text-pure-white');
+            t.classList.add('bg-kds-surface', 'text-kds-muted', 'border', 'border-kds-border');
+          });
+          tab.setAttribute('aria-pressed', 'true');
+          tab.classList.remove('bg-kds-surface', 'text-kds-muted', 'border', 'border-kds-border');
+          tab.classList.add('bg-roasted-coffee', 'text-pure-white');
+        });
+      });
+
+      // Complete order card feedback
+      document.querySelectorAll('.kds-done-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('.kds-ticket');
+          card.classList.toggle('opacity-40');
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle-switch');
+      var icon = document.getElementById('theme-toggle-icon');
+      var label = document.getElementById('theme-toggle-label');
+      function applyKdsTheme(dark) {
+        document.documentElement.classList.toggle('light-kds', !dark);
+        if (btn) btn.setAttribute('aria-checked', String(dark));
+        if (icon) icon.textContent = dark ? 'dark_mode' : 'light_mode';
+        if (label) label.textContent = dark ? 'Tối' : 'Sáng';
+      }
+      var isLight = false;
+      try { isLight = localStorage.getItem('chill-coffee-theme') === 'light'; } catch (e) {}
+      applyKdsTheme(!isLight);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var nextDark = document.documentElement.classList.contains('light-kds');
+          applyKdsTheme(nextDark);
+          try { localStorage.setItem('chill-coffee-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

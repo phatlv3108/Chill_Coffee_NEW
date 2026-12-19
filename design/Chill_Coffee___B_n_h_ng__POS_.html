@@ -1,0 +1,830 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chill Coffee — Bán hàng (POS)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84b8b8ee50731998===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F7F3EE',
+        'pure-white': '#FFFFFF',
+        'roasted-coffee': '#5C3A21',
+        'sage-green': '#5B7F5E',
+        'deep-espresso': '#2C1E16',
+        'coffee-tint': '#FFEDE4',
+        'coffee-soft': '#F1DFD5',
+        'coffee-border': '#D4C3B9',
+        'coffee-muted': '#6D5A50',
+        'coffee-subtle': '#877368',
+        'espresso-surface': '#3D2D24',
+        'espresso-border': '#54433A',
+        'sage-tint': '#D3FBD3',
+        'sage-dark': '#2C4E31',
+        'sage-hover': '#436647',
+        'amber-warm': '#D97736',
+        'amber-tint': '#FFF1E6',
+        'amber-dark': '#8A4516',
+        'kds-bg': '#1C1613',
+        'kds-card': '#2A211C',
+        'kds-surface': '#382C25',
+        'kds-border': '#4A3B32',
+        'kds-text': '#F7F3EE',
+        'kds-muted': '#C7B8AE',
+        'kds-amber': '#F59E0B',
+        'kds-red': '#B91C1C',
+        'error': '#BA1A1A',
+        'error-tint': '#FFDAD6',
+        'light-primary': '#5C3A21',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F3EE',
+        'light-on-surface': '#2C1E16',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-variant': '#6D5A50',
+        'light-outline': '#D4C3B9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-original-href="4f4e06e27a09e1b7===../../theme-dark.css">/* Chill Coffee — Shared Warm Espresso Dark Mode & KDS Light Mode Overrides */
+
+html.dark,
+html.dark body {
+  background-color: #1C1613 !important;
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-warm-cream,
+html.dark [class*="bg-warm-cream/"] {
+  background-color: #1C1613 !important;
+}
+
+html.dark .bg-pure-white,
+html.dark [class*="bg-pure-white/"] {
+  background-color: #2A211C !important;
+}
+
+html.dark .bg-coffee-soft,
+html.dark .bg-coffee-tint {
+  background-color: #382C25 !important;
+}
+
+html.dark .bg-deep-espresso {
+  background-color: #140F0C !important;
+}
+
+html.dark .border-coffee-border,
+html.dark .border-coffee-soft {
+  border-color: #4A3B32 !important;
+}
+
+html.dark .text-deep-espresso {
+  color: #F7F3EE !important;
+}
+
+html.dark .text-coffee-muted,
+html.dark .text-coffee-subtle {
+  color: #C7B8AE !important;
+}
+
+html.dark .text-roasted-coffee {
+  color: #E6A972 !important;
+}
+
+html.dark .bg-roasted-coffee .text-roasted-coffee,
+html.dark .bg-pure-white .bg-roasted-coffee {
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-amber-tint {
+  background-color: #3B2816 !important;
+}
+
+html.dark .text-amber-dark,
+html.dark .text-amber-warm {
+  color: #F59E0B !important;
+}
+
+html.dark .bg-sage-tint {
+  background-color: #1F3322 !important;
+}
+
+html.dark .text-sage-dark {
+  color: #9CE0A6 !important;
+}
+
+html.dark .bg-error-tint {
+  background-color: #3D1A18 !important;
+}
+
+html.dark .text-error {
+  color: #FCA5A5 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #382C25 !important;
+  color: #F7F3EE !important;
+  border-color: #4A3B32 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #C7B8AE !important;
+}
+
+html.dark .hover\:bg-coffee-soft:hover,
+html.dark .hover\:bg-warm-cream:hover {
+  background-color: #382C25 !important;
+}
+
+/* KDS Light Mode Overrides (PhaCheKDS defaults to dark) */
+html.light-kds,
+html.light-kds body,
+html.light-kds .bg-kds-bg {
+  background-color: #F7F3EE !important;
+  color: #2C1E16 !important;
+}
+
+html.light-kds .bg-kds-card {
+  background-color: #FFFFFF !important;
+}
+
+html.light-kds .bg-kds-surface {
+  background-color: #F1DFD5 !important;
+}
+
+html.light-kds .border-kds-border {
+  border-color: #D4C3B9 !important;
+}
+
+html.light-kds .text-kds-text {
+  color: #2C1E16 !important;
+}
+
+html.light-kds .text-kds-muted {
+  color: #6D5A50 !important;
+}
+
+html.light-kds .text-kds-amber {
+  color: #8A4516 !important;
+}
+
+/* Theme Toggle Switch Component */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #54433A;
+  transition: background-color 150ms ease;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-track {
+  background-color: #D97736;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-thumb {
+  transform: translateX(18px);
+}
+</style>
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-espresso font-body antialiased">
+
+  <div class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-[96px_13fr_7fr]">
+
+    <!-- 1. Left Slim Vertical Navigation Rail (Deep Espresso #2C1E16) -->
+    <aside class="bg-deep-espresso text-pure-white min-h-screen flex flex-col items-center justify-between py-gutter-xl px-gutter-sm">
+      <div class="w-full flex flex-col items-center gap-gutter-xl">
+        <!-- Brand Logo -->
+        <div class="flex flex-col items-center gap-gutter-xs text-center">
+          <div class="w-11 h-11 rounded-md bg-roasted-coffee flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px] text-pure-white" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">coffee</span>
+          </div>
+          <span class="font-headline text-label-sm text-pure-white leading-tight" data-design-text-token="label-sm">Chill Coffee</span>
+        </div>
+
+        <!-- Nav Items -->
+        <nav aria-label="Điều hướng chính" class="w-full flex flex-col items-center gap-gutter-sm">
+          <button type="button" aria-current="page" class="w-full py-gutter-md px-gutter-xs rounded-md bg-roasted-coffee text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">point_of_sale</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Bán hàng</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">table_restaurant</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Sơ đồ bàn</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">coffee_maker</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Pha chế (KDS)</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Đơn hàng</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Báo cáo</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Staff Profile Avatar & Shift Badge -->
+      <div class="w-full flex flex-col items-center gap-gutter-sm pt-gutter-lg border-t border-espresso-border">
+        <button id="theme-toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Chuyển giao diện sáng / tối" class="theme-toggle-btn flex-col gap-1 py-1.5 px-2 rounded-md hover:bg-espresso-surface transition-colors">
+          <span class="theme-toggle-track">
+            <span class="theme-toggle-thumb">
+              <span id="theme-toggle-icon" class="material-symbols-outlined text-[12px] text-deep-espresso" aria-hidden="true">light_mode</span>
+            </span>
+          </span>
+          <span id="theme-toggle-label" class="font-label text-label-sm text-coffee-soft" data-design-text-token="label-sm">Sáng</span>
+        </button>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0akjw_HbXQJK4FoFrBpC0mISDqd3amHax-3f9Ig46OxZWJdsU63B40eAQSrPZKSyyliHVZCu35UtTRblf2Oxn4nlVDAPXqu-MGVwoU3toYTWauDCfc0wjJb-qT2-Xo-K1lkvLA2KL1NeGBOsWowJDO-QKwET_v9VRXL6YleKx69Doy7EPexkk2d5QOdiuUb8qmpCdc8bc5STFLvRk_n2OTiDsEaINPJn2Onb_fSQqQsLxFx8" alt="Nhân viên Minh Anh" class="w-10 h-10 rounded-full object-cover border border-espresso-border" data-stitch-original-src="40a7bee152dccec9===../../images/staff_avatar.jpg">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Ca sáng</span>
+      </div>
+    </aside>
+
+    <!-- 2. Center Main Menu Area (65% width, Warm Cream #F7F3EE) -->
+    <main class="bg-warm-cream p-page-margin flex flex-col gap-gutter-lg min-w-0">
+
+      <!-- Top Bar: Search, Order Type Toggle, Filter -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Search Input -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center flex-1 min-w-56">
+          <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Tìm kiếm món</span>
+          <span class="material-symbols-outlined absolute left-3 text-[20px] text-coffee-muted pointer-events-none" aria-hidden="true">search</span>
+          <input id="menu-search" type="search" placeholder="Tìm kiếm món..." class="w-full pl-10 pr-4 py-2.5 rounded-md bg-pure-white border border-coffee-border text-deep-espresso placeholder:text-coffee-subtle font-body text-body-md focus:outline-none focus:border-roasted-coffee focus:ring-1 focus:ring-roasted-coffee">
+        </label>
+
+        <!-- Segmented Toggle: Order Type -->
+        <div role="group" aria-label="Hình thức phục vụ" class="inline-flex items-center bg-pure-white border border-coffee-border rounded-md p-gutter-xs gap-gutter-xs">
+          <button type="button" data-order-type="dine-in" aria-pressed="true" class="order-type-btn px-gutter-md py-gutter-sm rounded-sm bg-roasted-coffee text-pure-white font-label text-label-md transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span data-design-text-token="label-md">Tại quán - Bàn 04</span>
+          </button>
+          <button type="button" data-order-type="takeaway" aria-pressed="false" class="order-type-btn px-gutter-md py-gutter-sm rounded-sm text-coffee-muted hover:bg-coffee-soft hover:text-deep-espresso font-label text-label-md transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span data-design-text-token="label-md">Mang về</span>
+          </button>
+          <button type="button" data-order-type="delivery" aria-pressed="false" class="order-type-btn px-gutter-md py-gutter-sm rounded-sm text-coffee-muted hover:bg-coffee-soft hover:text-deep-espresso font-label text-label-md transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span data-design-text-token="label-md">Giao hàng</span>
+          </button>
+        </div>
+
+        <!-- Filter Icon Button -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Bộ lọc món" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-pure-white border border-coffee-border text-deep-espresso hover:bg-coffee-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-roasted-coffee transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </button>
+      </header>
+
+      <!-- Category Pills Row -->
+      <div role="tablist" aria-label="Danh mục thực đơn" class="flex flex-wrap items-center gap-gutter-sm">
+        <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" data-category="all" aria-pressed="true" type="button" class="category-pill inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-roasted-coffee text-pure-white font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Tất cả</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-category="coffee" aria-pressed="false" type="button" class="category-pill inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-pure-white text-deep-espresso border border-coffee-border font-label text-label-md hover:bg-coffee-soft transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Cà phê</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-category="tea" aria-pressed="false" type="button" class="category-pill inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-pure-white text-deep-espresso border border-coffee-border font-label text-label-md hover:bg-coffee-soft transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Trà trái cây</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-category="blended" aria-pressed="false" type="button" class="category-pill inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-pure-white text-deep-espresso border border-coffee-border font-label text-label-md hover:bg-coffee-soft transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Đá xay</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-category="matcha" aria-pressed="false" type="button" class="category-pill inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-pure-white text-deep-espresso border border-coffee-border font-label text-label-md hover:bg-coffee-soft transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Matcha</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-category="pastry" aria-pressed="false" type="button" class="category-pill inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-pure-white text-deep-espresso border border-coffee-border font-label text-label-md hover:bg-coffee-soft transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Bánh ngọt</span>
+        </button>
+      </div>
+
+      <!-- Product Grid (3-4 columns) -->
+      <section aria-label="Danh sách món" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-gutter-lg items-stretch">
+
+        <!-- Card 1: Cà phê muối -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="coffee" data-name="Cà phê muối" data-price="39000" class="product-card h-full bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md hover:border-roasted-coffee transition-colors duration-state-change ease-state-change">
+          <div class="w-full aspect-square rounded-md bg-coffee-soft overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0nuePVpufCSBoTnGRt_24uAFOzW3XDPaEtCkDIzbdM5rbXpf3P4JNhSWZhA2JFT1N7ccmoVJpv9cNNgYluW0shQ_PsVuJbDxMb1j2IhqE7tyjmBksej2onlMoMJXzOVQo2QlJKyW1zlaMT3zeS0ph9543N-1MOrJU1mXipRkQhGxGwuTMNCDwQBTW11JM6jtnb2EIkdaA1DhePXfLbrkQy6XkQr8D_twZl1v_Ytc10a0Wyxw" alt="Cà phê muối" class="w-full h-full object-cover" data-stitch-original-src="3af50b36ba44f5d8===../../images/ca_phe_muoi.jpg">
+          </div>
+          <header class="flex-1">
+            <h3 class="font-title text-title-md text-deep-espresso text-balance" data-design-text-token="title-md">Cà phê muối</h3>
+          </header>
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-lg text-roasted-coffee tabular-nums" data-design-text-token="title-lg">39.000đ</span>
+            <button type="button" aria-label="Thêm Cà phê muối" class="add-to-cart-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-coffee-tint text-roasted-coffee hover:bg-roasted-coffee hover:text-pure-white transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Card 2: Bạc xỉu kem trứng -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="coffee" data-name="Bạc xỉu kem trứng" data-price="45000" class="product-card h-full bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md hover:border-roasted-coffee transition-colors duration-state-change ease-state-change">
+          <div class="w-full aspect-square rounded-md bg-coffee-soft overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDN1msl0obZ7lsRXg3ZJD9tiwUoXgJNUkVOEMhiobeyzdayU1wA58FPcsUFmY9TGdz98Tvco_c1SVBiFH9FaNYXcIXsXYENW1QdI6Jk-J89QqUcIFJrfkqI3Zg7xLUOyh-li0Ja9TBySDGcjLDEhE67DWeu15PtU6vuarNUg8wnLzs8Ia2h9mQCK0VZKhlf7Yp40-bGG-nvWNvfaEBIkLJ3oSZGukmleon8Y2Bup1MfsZdeoJ5N_2RKmcY" alt="Bạc xỉu kem trứng" class="w-full h-full object-cover" data-stitch-original-src="11adaa4a27af7ce9===../../images/bac_xiu_kem_trung.jpg">
+          </div>
+          <header class="flex-1">
+            <h3 class="font-title text-title-md text-deep-espresso text-balance" data-design-text-token="title-md">Bạc xỉu kem trứng</h3>
+          </header>
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-lg text-roasted-coffee tabular-nums" data-design-text-token="title-lg">45.000đ</span>
+            <button type="button" aria-label="Thêm Bạc xỉu kem trứng" class="add-to-cart-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-coffee-tint text-roasted-coffee hover:bg-roasted-coffee hover:text-pure-white transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Card 3: Trà đào cam sả -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="tea" data-name="Trà đào cam sả" data-price="45000" class="product-card h-full bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md hover:border-roasted-coffee transition-colors duration-state-change ease-state-change">
+          <div class="w-full aspect-square rounded-md bg-coffee-soft overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC98zz3A6H7FWVEMJ7apr0p-LMBVClVN27sJWsQGLhbbxxSjongfJ8FunfwImdvaUPv-4_szj4Zci5cOVPy0BHbWOUow816k5rE4bm0-kAL5RI9pfchLpfPNH27nR454nV23EPRGKcOUIjp_Mq-U0XLElg7oE7X16mvwtVuB3agIfzEICe0mD9rxrxMBHwXdaGFCC6iUaQS2brG7oEdTMQ9RKHNiAnfJ-pv_lQVQLDUVr1hMs_xfdg" alt="Trà đào cam sả" class="w-full h-full object-cover" data-stitch-original-src="3227e5e7e8678ae5===../../images/tra_dao_cam_sa.jpg">
+          </div>
+          <header class="flex-1">
+            <h3 class="font-title text-title-md text-deep-espresso text-balance" data-design-text-token="title-md">Trà đào cam sả</h3>
+          </header>
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-lg text-roasted-coffee tabular-nums" data-design-text-token="title-lg">45.000đ</span>
+            <button type="button" aria-label="Thêm Trà đào cam sả" class="add-to-cart-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-coffee-tint text-roasted-coffee hover:bg-roasted-coffee hover:text-pure-white transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Card 4: Matcha Latte -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="matcha" data-name="Matcha Latte" data-price="49000" class="product-card h-full bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md hover:border-roasted-coffee transition-colors duration-state-change ease-state-change">
+          <div class="w-full aspect-square rounded-md bg-coffee-soft overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDuTDpvQqjQ_kOO_YJVhWIrmbUOpqk3-sN0dwUP9XHN1jbkPT_h6j0MGCN7-ZkZlhz3Q51nGDyIJZthZ4uV2L4M_BfJuFqRa9Us0AU4ROTKOAo5qizVGJywfmqp-x-ksbsZmvGCJQ-lujfuyXl05n6Dk65oae0zw006fLGMbEDXzHyhndB-j7OWaOopOI_JJnSUJVu9IEhfaO6DkJsPAj-hKhLdYwOaNxsu8LX4JIDHQW4YgOQy" alt="Matcha Latte" class="w-full h-full object-cover" data-stitch-original-src="72d23e136a1c732a===../../images/matcha_latte.jpg">
+          </div>
+          <header class="flex-1">
+            <h3 class="font-title text-title-md text-deep-espresso text-balance" data-design-text-token="title-md">Matcha Latte</h3>
+          </header>
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-lg text-roasted-coffee tabular-nums" data-design-text-token="title-lg">49.000đ</span>
+            <button type="button" aria-label="Thêm Matcha Latte" class="add-to-cart-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-coffee-tint text-roasted-coffee hover:bg-roasted-coffee hover:text-pure-white transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Card 5: Croissant bơ tỏi (Dimmed Sold Out "Hết món") -->
+        <article data-component-id="card-action-soldout" data-component-type="card" data-component-variant="action" data-category="pastry" data-name="Croissant bơ tỏi" data-price="42000" aria-disabled="true" class="product-card h-full bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md opacity-60">
+          <div class="relative w-full aspect-square rounded-md bg-coffee-soft overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDLO8Ci7Fiy0yHhMz7CzZVLhhqfAog0KXCQE8188rIb8KHn7Lg4-Q6qGwa9AjusnWCYIMXdGgVi2Tj_OBpScEqYJPjz0nMjLRLmq4nsMLv4qWL3Pr0e6FhjV5H2PKjrp3xeaM7XpN0DZ8nbDTMLpMEXPGSYnUMoMnkjPMmJTZ-4GEX6HmOjeOcfdGTYG8VmMOx6E_J74qgRHueRVpoLYb6XpLDi4Ehnrl10Q_yUDHcUHCK5-Wb7epudqvU" alt="Croissant bơ tỏi" class="w-full h-full object-cover grayscale" data-stitch-original-src="d37e647158f848ee===../../images/croissant_bo_toi.jpg">
+            <span class="absolute top-2 right-2 px-gutter-sm py-gutter-xs rounded-full bg-deep-espresso text-pure-white font-label text-label-sm" data-design-text-token="label-sm">Hết món</span>
+          </div>
+          <header class="flex-1">
+            <h3 class="font-title text-title-md text-deep-espresso text-balance" data-design-text-token="title-md">Croissant bơ tỏi</h3>
+          </header>
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-lg text-coffee-muted tabular-nums" data-design-text-token="title-lg">42.000đ</span>
+            <button type="button" disabled aria-label="Hết món" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-coffee-soft text-coffee-muted cursor-not-allowed">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">block</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Card 6: Caramel Đá xay -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="blended" data-name="Caramel Đá xay" data-price="55000" class="product-card h-full bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md hover:border-roasted-coffee transition-colors duration-state-change ease-state-change">
+          <div class="w-full aspect-square rounded-md bg-coffee-soft overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcm2BZU6Iko5BO3Q2oy6MSmDFDlhEmVbcg2FYRUsoueUw4d7TZFukduMTTt0-hAyRrMzry3a7_Oxm0MJY5alS8KOPMoZ_oEUK13tt2BovxniuxlZH_rIWlsejRtHmPtB8G1wU9q1VmJmwZNzQL3G9alyo8NFgKQS3S0-fq-JGTvRLv1WLoTRvZ4ky8clkis7O5e7nQZY8nOMAPvl371CE3VcpQMH1JxqCJksF3FMfFjKBhMUi3sEBr" alt="Caramel Đá xay" class="w-full h-full object-cover" data-stitch-original-src="d422aa6632a2d3dd===../../images/da_xay_caramel.jpg">
+          </div>
+          <header class="flex-1">
+            <h3 class="font-title text-title-md text-deep-espresso text-balance" data-design-text-token="title-md">Caramel Đá xay</h3>
+          </header>
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-lg text-roasted-coffee tabular-nums" data-design-text-token="title-lg">55.000đ</span>
+            <button type="button" aria-label="Thêm Caramel Đá xay" class="add-to-cart-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-coffee-tint text-roasted-coffee hover:bg-roasted-coffee hover:text-pure-white transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Card 7: Cà phê sữa đá -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="coffee" data-name="Cà phê sữa đá" data-price="35000" class="product-card h-full bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md hover:border-roasted-coffee transition-colors duration-state-change ease-state-change">
+          <div class="w-full aspect-square rounded-md bg-coffee-soft overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCzuu-LVFZScJd8ep84Yz0T1TgyVpfCXKaPG0ZMdCnuG04Qs34gUdY_3J7bdXmHR5CoIRIPNRG-0x3-kAqlZiSd4UGGePB4nJyBDm3wgThkYpfyXuei6vGm8LYmkrwJ1l59Ugeb0OeaAJOH3ESPgb4xV3Oc15uxoizcM702V_PS8WlZaEmB1ddFRwOkI_fHWFf0TvAASBSQJABJn3K34udhzv2uUMOiw8p5Crc1RjO1owFDttJOpQ" alt="Cà phê sữa đá" class="w-full h-full object-cover" data-stitch-original-src="50f7adfa89b185d6===../../images/ca_phe_sua_da.jpg">
+          </div>
+          <header class="flex-1">
+            <h3 class="font-title text-title-md text-deep-espresso text-balance" data-design-text-token="title-md">Cà phê sữa đá</h3>
+          </header>
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-lg text-roasted-coffee tabular-nums" data-design-text-token="title-lg">35.000đ</span>
+            <button type="button" aria-label="Thêm Cà phê sữa đá" class="add-to-cart-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-coffee-tint text-roasted-coffee hover:bg-roasted-coffee hover:text-pure-white transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Card 8: Trà vải hoa hồng -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="tea" data-name="Trà vải hoa hồng" data-price="48000" class="product-card h-full bg-pure-white rounded-lg border border-coffee-border p-gutter-md flex flex-col gap-gutter-md hover:border-roasted-coffee transition-colors duration-state-change ease-state-change">
+          <div class="w-full aspect-square rounded-md bg-coffee-soft overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAsafpYvCjJBEl0SM46jAqEBl25-o7AJSmtpl34k2WXczJoIpW1SglkFKypi0e6CyvGvfypD9zA8vwjvdBJtpGKd4TvpULhMAZ99l_btzctb0WfYWullPdgk4gqUoGjkhcJw8jnvdfDUYRda4LEqD3wNunUds7ij6oHuQZteGhTpPF6EcevPMyoOpFDJ-I_GB4FkIB_PL6S2YnOV1z4H7WZuwEvoiYJu2v_5Qk5D_ZW1-Ipoo9Pv68QBEg" alt="Trà vải hoa hồng" class="w-full h-full object-cover" data-stitch-original-src="e46bdb4705054ffd===../../images/tra_vai_hoa_hong.jpg">
+          </div>
+          <header class="flex-1">
+            <h3 class="font-title text-title-md text-deep-espresso text-balance" data-design-text-token="title-md">Trà vải hoa hồng</h3>
+          </header>
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-lg text-roasted-coffee tabular-nums" data-design-text-token="title-lg">48.000đ</span>
+            <button type="button" aria-label="Thêm Trà vải hoa hồng" class="add-to-cart-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-coffee-tint text-roasted-coffee hover:bg-roasted-coffee hover:text-pure-white transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </footer>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- 3. Right Fixed Order Cart Panel (35% width, Pure White #FFFFFF with left divider) -->
+    <aside aria-label="Giỏ hàng hiện tại" class="bg-pure-white border-l border-coffee-border min-h-screen flex flex-col justify-between">
+
+      <!-- Cart Header -->
+      <header class="p-gutter-xl border-b border-coffee-border flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-deep-espresso tabular-nums" data-design-text-token="headline-md">Đơn hàng #0128</h2>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-coffee-tint text-roasted-coffee font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Bàn 04</span>
+          </div>
+          <button id="clear-cart-btn" type="button" aria-label="Xóa giỏ hàng" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT text-coffee-muted hover:bg-error-tint hover:text-error transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_sweep</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-warm-cream text-roasted-coffee border border-coffee-border font-label text-label-md hover:bg-coffee-soft transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-md">+ Khách hàng</span>
+          </button>
+          <span class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">3 món đã chọn</span>
+        </div>
+      </header>
+
+      <!-- Scrollable Itemized List -->
+      <div id="cart-items-list" class="flex-1 overflow-y-auto p-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Cart Item 1 -->
+        <div class="cart-item pb-gutter-lg border-b border-coffee-soft flex flex-col gap-gutter-sm" data-unit-price="49000">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Cà phê muối</h3>
+              <p class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Size L • 50% Đường • Ít đá • +Trân châu trắng</p>
+            </div>
+            <span class="item-subtotal font-headline text-title-md text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="title-md">49.000đ</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div role="group" aria-label="Số lượng Cà phê muối" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center gap-1 rounded-DEFAULT border border-coffee-border bg-warm-cream p-0.5">
+              <button type="button" aria-label="Giảm số lượng" class="stepper-dec w-7 h-7 inline-flex items-center justify-center rounded-sm bg-pure-white text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <input type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="Số lượng" class="stepper-val w-8 text-center bg-transparent border-0 p-0 font-label text-label-md text-deep-espresso tabular-nums focus:ring-0">
+              <button type="button" aria-label="Tăng số lượng" class="stepper-inc w-7 h-7 inline-flex items-center justify-center rounded-sm bg-pure-white text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart Item 2 -->
+        <div class="cart-item pb-gutter-lg border-b border-coffee-soft flex flex-col gap-gutter-sm" data-unit-price="45000">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Bạc xỉu kem trứng</h3>
+              <p class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Size M • Ít ngọt • Đá riêng</p>
+            </div>
+            <span class="item-subtotal font-headline text-title-md text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="title-md">45.000đ</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div role="group" aria-label="Số lượng Bạc xỉu kem trứng" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center gap-1 rounded-DEFAULT border border-coffee-border bg-warm-cream p-0.5">
+              <button type="button" aria-label="Giảm số lượng" class="stepper-dec w-7 h-7 inline-flex items-center justify-center rounded-sm bg-pure-white text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <input type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="Số lượng" class="stepper-val w-8 text-center bg-transparent border-0 p-0 font-label text-label-md text-deep-espresso tabular-nums focus:ring-0">
+              <button type="button" aria-label="Tăng số lượng" class="stepper-inc w-7 h-7 inline-flex items-center justify-center rounded-sm bg-pure-white text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart Item 3 -->
+        <div class="cart-item pb-gutter-lg border-b border-coffee-soft flex flex-col gap-gutter-sm" data-unit-price="63000">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">Matcha Latte</h3>
+              <p class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Size L • 50% Đường • Ít đá • +Kem cheese</p>
+            </div>
+            <span class="item-subtotal font-headline text-title-md text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="title-md">63.000đ</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div role="group" aria-label="Số lượng Matcha Latte" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center gap-1 rounded-DEFAULT border border-coffee-border bg-warm-cream p-0.5">
+              <button type="button" aria-label="Giảm số lượng" class="stepper-dec w-7 h-7 inline-flex items-center justify-center rounded-sm bg-pure-white text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <input type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="Số lượng" class="stepper-val w-8 text-center bg-transparent border-0 p-0 font-label text-label-md text-deep-espresso tabular-nums focus:ring-0">
+              <button type="button" aria-label="Tăng số lượng" class="stepper-inc w-7 h-7 inline-flex items-center justify-center rounded-sm bg-pure-white text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Summary Sticky Footer -->
+      <footer class="sticky bottom-0 bg-pure-white border-t border-coffee-border p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Promo Code Row -->
+        <button type="button" class="w-full px-gutter-md py-gutter-sm rounded-md bg-warm-cream border border-coffee-border flex items-center justify-between hover:bg-coffee-soft transition-colors duration-state-change">
+          <span class="inline-flex items-center gap-gutter-sm text-roasted-coffee">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">confirmation_number</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Áp dụng ưu đãi</span>
+          </span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm" data-design-text-token="label-sm">CHILL15</span>
+        </button>
+
+        <!-- Totals Breakdown -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Tạm tính</span>
+            <span id="cart-subtotal" class="font-label text-label-lg text-deep-espresso tabular-nums" data-design-text-token="label-lg">157.000đ</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Giảm giá</span>
+            <span id="cart-discount" class="font-label text-label-lg text-sage-dark tabular-nums" data-design-text-token="label-lg">-15.000đ</span>
+          </div>
+          <div class="pt-gutter-sm border-t border-coffee-soft flex items-center justify-between">
+            <span class="font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">Tổng cộng</span>
+            <span id="cart-total" class="font-headline text-headline-lg text-roasted-coffee tabular-nums" data-design-text-token="headline-lg">142.000đ</span>
+          </div>
+        </div>
+
+        <!-- Two Action Buttons Side-by-Side -->
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-md rounded-md bg-pure-white text-deep-espresso border border-coffee-border font-label text-label-lg hover:bg-coffee-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-roasted-coffee transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span data-design-text-token="label-lg">Lưu &amp; Báo bếp</span>
+          </button>
+
+          <button data-component-id="button-checkout" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded-md bg-sage-green text-pure-white font-headline text-headline-md hover:bg-sage-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-dark transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span data-design-text-token="headline-md">Thanh toán</span>
+          </button>
+        </div>
+      </footer>
+
+    </aside>
+
+  </div>
+
+  <script>
+    (function () {
+      function formatVND(num) {
+        return num.toLocaleString('vi-VN') + 'đ';
+      }
+
+      // Order type segmented toggle
+      document.querySelectorAll('.order-type-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.order-type-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+            b.classList.remove('bg-roasted-coffee', 'text-pure-white');
+            b.classList.add('text-coffee-muted');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.remove('text-coffee-muted');
+          btn.classList.add('bg-roasted-coffee', 'text-pure-white');
+        });
+      });
+
+      // Category filter & search
+      var activeCat = 'all';
+      var searchInput = document.getElementById('menu-search');
+
+      function filterMenu() {
+        var q = (searchInput.value || '').toLowerCase().trim();
+        document.querySelectorAll('.product-card').forEach(function (card) {
+          var cat = card.getAttribute('data-category');
+          var name = (card.getAttribute('data-name') || '').toLowerCase();
+          var matchCat = activeCat === 'all' || cat === activeCat;
+          var matchQuery = !q || name.indexOf(q) !== -1;
+          card.hidden = !(matchCat && matchQuery);
+        });
+      }
+
+      document.querySelectorAll('.category-pill').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          activeCat = pill.getAttribute('data-category');
+          document.querySelectorAll('.category-pill').forEach(function (p) {
+            p.setAttribute('aria-pressed', 'false');
+            p.classList.remove('bg-roasted-coffee', 'text-pure-white');
+            p.classList.add('bg-pure-white', 'text-deep-espresso', 'border', 'border-coffee-border');
+          });
+          pill.setAttribute('aria-pressed', 'true');
+          pill.classList.remove('bg-pure-white', 'text-deep-espresso', 'border', 'border-coffee-border');
+          pill.classList.add('bg-roasted-coffee', 'text-pure-white');
+          filterMenu();
+        });
+      });
+
+      searchInput.addEventListener('input', filterMenu);
+
+      // Cart totals & steppers
+      var discountAmount = 15000;
+      function recalcCart() {
+        var subtotal = 0;
+        document.querySelectorAll('.cart-item').forEach(function (item) {
+          var unit = parseInt(item.getAttribute('data-unit-price'), 10) || 0;
+          var qty = parseInt(item.querySelector('.stepper-val').value, 10) || 1;
+          var lineTotal = unit * qty;
+          item.querySelector('.item-subtotal').textContent = formatVND(lineTotal);
+          subtotal += lineTotal;
+        });
+        var discount = subtotal > 0 ? Math.min(discountAmount, subtotal) : 0;
+        var total = Math.max(0, subtotal - discount);
+        document.getElementById('cart-subtotal').textContent = formatVND(subtotal);
+        document.getElementById('cart-discount').textContent = discount > 0 ? '-' + formatVND(discount) : '0đ';
+        document.getElementById('cart-total').textContent = formatVND(total);
+      }
+
+      function bindStepper(item) {
+        var dec = item.querySelector('.stepper-dec');
+        var inc = item.querySelector('.stepper-inc');
+        var input = item.querySelector('.stepper-val');
+        dec.addEventListener('click', function () {
+          var v = parseInt(input.value, 10) || 1;
+          if (v > 1) {
+            input.value = v - 1;
+            recalcCart();
+          }
+        });
+        inc.addEventListener('click', function () {
+          var v = parseInt(input.value, 10) || 1;
+          if (v < 99) {
+            input.value = v + 1;
+            recalcCart();
+          }
+        });
+        input.addEventListener('change', function () {
+          var v = parseInt(input.value, 10) || 1;
+          input.value = Math.max(1, Math.min(99, v));
+          recalcCart();
+        });
+      }
+
+      document.querySelectorAll('.cart-item').forEach(bindStepper);
+
+      document.querySelectorAll('.add-to-cart-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('.product-card');
+          var name = card.getAttribute('data-name');
+          var price = parseInt(card.getAttribute('data-price'), 10);
+          var list = document.getElementById('cart-items-list');
+          var row = document.createElement('div');
+          row.className = 'cart-item pb-gutter-lg border-b border-coffee-soft flex flex-col gap-gutter-sm';
+          row.setAttribute('data-unit-price', String(price));
+          row.innerHTML =
+            '<div class="flex items-start justify-between gap-gutter-sm">' +
+              '<div class="flex flex-col gap-gutter-xs">' +
+                '<h3 class="font-title text-title-md text-deep-espresso" data-design-text-token="title-md">' + name + '</h3>' +
+                '<p class="font-body text-body-sm text-coffee-muted" data-design-text-token="body-sm">Size M • Tiêu chuẩn</p>' +
+              '</div>' +
+              '<span class="item-subtotal font-headline text-title-md text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="title-md">' + formatVND(price) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-between">' +
+              '<div role="group" aria-label="Số lượng ' + name + '" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center gap-1 rounded-DEFAULT border border-coffee-border bg-warm-cream p-0.5">' +
+                '<button type="button" aria-label="Giảm số lượng" class="stepper-dec w-7 h-7 inline-flex items-center justify-center rounded-sm bg-pure-white text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span></button>' +
+                '<input type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="Số lượng" class="stepper-val w-8 text-center bg-transparent border-0 p-0 font-label text-label-md text-deep-espresso tabular-nums focus:ring-0">' +
+                '<button type="button" aria-label="Tăng số lượng" class="stepper-inc w-7 h-7 inline-flex items-center justify-center rounded-sm bg-pure-white text-deep-espresso hover:bg-coffee-soft transition-colors duration-state-change"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span></button>' +
+              '</div>' +
+            '</div>';
+          list.appendChild(row);
+          bindStepper(row);
+          recalcCart();
+        });
+      });
+
+      document.getElementById('clear-cart-btn').addEventListener('click', function () {
+        document.getElementById('cart-items-list').innerHTML = '';
+        recalcCart();
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle-switch');
+      var icon = document.getElementById('theme-toggle-icon');
+      var label = document.getElementById('theme-toggle-label');
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        if (btn) btn.setAttribute('aria-checked', String(dark));
+        if (icon) icon.textContent = dark ? 'dark_mode' : 'light_mode';
+        if (label) label.textContent = dark ? 'Tối' : 'Sáng';
+      }
+      var saved = false;
+      try { saved = localStorage.getItem('chill-coffee-theme') === 'dark'; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = !document.documentElement.classList.contains('dark');
+          applyTheme(next);
+          try { localStorage.setItem('chill-coffee-theme', next ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

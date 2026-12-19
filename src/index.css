@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Palette tokens */
+  --color-warm-cream: #F7F3EE;
+  --color-pure-white: #FFFFFF;
+  --color-roasted-coffee: #5C3A21;
+  --color-sage-green: #5B7F5E;
+  --color-deep-espresso: #2C1E16;
+  --color-coffee-tint: #FFEDE4;
+  --color-coffee-soft: #F1DFD5;
+  --color-coffee-border: #D4C3B9;
+  --color-coffee-muted: #6D5A50;
+  --color-coffee-subtle: #877368;
+  --color-espresso-surface: #3D2D24;
+  --color-espresso-border: #54433A;
+  --color-sage-tint: #D3FBD3;
+  --color-sage-dark: #2C4E31;
+  --color-sage-hover: #436647;
+  --color-amber-warm: #D97736;
+  --color-amber-tint: #FFF1E6;
+  --color-amber-dark: #8A4516;
+  --color-kds-bg: #1C1613;
+  --color-kds-card: #2A211C;
+  --color-kds-surface: #382C25;
+  --color-kds-border: #4A3B32;
+  --color-kds-text: #F7F3EE;
+  --color-kds-muted: #C7B8AE;
+  --color-kds-amber: #F59E0B;
+  --color-kds-red: #B91C1C;
+  --color-error: #BA1A1A;
+  --color-error-tint: #FFDAD6;
+
+  /* Semantic theme surfaces mapped via CSS vars */
+  --color-canvas: var(--cc-canvas);
+  --color-surface: var(--cc-surface);
+  --color-surface-soft: var(--cc-surface-soft);
+  --color-surface-tint: var(--cc-surface-tint);
+  --color-line: var(--cc-border);
+  --color-line-soft: var(--cc-border-soft);
+  --color-ink: var(--cc-text);
+  --color-ink-muted: var(--cc-text-muted);
+  --color-ink-subtle: var(--cc-text-subtle);
+  --color-accent: var(--cc-accent);
+  --color-rail: var(--cc-rail);
+  --color-sage-bg: var(--cc-sage-bg);
+  --color-sage-fg: var(--cc-sage-fg);
+  --color-amber-bg: var(--cc-amber-bg);
+  --color-amber-fg: var(--cc-amber-fg);
+  --color-error-bg: var(--cc-error-bg);
+  --color-error-fg: var(--cc-error-fg);
+
+  /* Typography */
+  --font-headline: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-title: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-label: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+}
+
+:root {
+  --cc-canvas: #F7F3EE;
+  --cc-surface: #FFFFFF;
+  --cc-surface-soft: #F1DFD5;
+  --cc-surface-tint: #FFEDE4;
+  --cc-border: #D4C3B9;
+  --cc-border-soft: #EDE3DC;
+  --cc-text: #2C1E16;
+  --cc-text-muted: #6D5A50;
+  --cc-text-subtle: #877368;
+  --cc-accent: #5C3A21;
+  --cc-rail: #2C1E16;
+  --cc-sage-bg: #D3FBD3;
+  --cc-sage-fg: #2C4E31;
+  --cc-amber-bg: #FFF1E6;
+  --cc-amber-fg: #8A4516;
+  --cc-error-bg: #FFDAD6;
+  --cc-error-fg: #BA1A1A;
+}
+
+.dark {
+  --cc-canvas: #1C1613;
+  --cc-surface: #2A211C;
+  --cc-surface-soft: #382C25;
+  --cc-surface-tint: #3D2E25;
+  --cc-border: #4A3B32;
+  --cc-border-soft: #3A2E27;
+  --cc-text: #F7F3EE;
+  --cc-text-muted: #C7B8AE;
+  --cc-text-subtle: #A7968B;
+  --cc-accent: #E6A972;
+  --cc-rail: #140F0C;
+  --cc-sage-bg: #1F3322;
+  --cc-sage-fg: #9CE0A6;
+  --cc-amber-bg: #3B2816;
+  --cc-amber-fg: #F59E0B;
+  --cc-error-bg: #3D1A18;
+  --cc-error-fg: #FCA5A5;
+}
+
+body {
+  background-color: var(--cc-canvas);
+  color: var(--cc-text);
+  font-family: var(--font-body);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for POS cart & rail */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(109, 90, 80, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(109, 90, 80, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,397 @@
+import {
+  ChefHat,
+  Minus,
+  Plus,
+  Search,
+  ShoppingBag,
+  Tag,
+  Trash2,
+  UserPlus,
+} from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { SafeImage } from '../components/SafeImage';
+import { useApp } from '../store/AppContext';
+import { OrderType, ProductCategory } from '../types';
+import { formatVND } from '../utils/format';
+
+const CATEGORY_PILLS: { id: ProductCategory; label: string }[] = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'coffee', label: 'Cà phê' },
+  { id: 'tea', label: 'Trà trái cây' },
+  { id: 'blended', label: 'Đá xay' },
+  { id: 'matcha', label: 'Matcha' },
+  { id: 'pastry', label: 'Bánh ngọt' },
+];
+
+export const PosScreen: React.FC = () => {
+  const {
+    state,
+    orderType,
+    setOrderType,
+    activeTableId,
+    setActiveTableId,
+    activeCart,
+    activeOrderNumber,
+    selectedCustomerId,
+    setSelectedCustomerId,
+    appliedPromoCode,
+    setAppliedPromoCode,
+    openCustomize,
+    openCheckout,
+    updateCartQty,
+    removeCartItem,
+    clearCart,
+    sendOrderToKitchen,
+    setActiveScreen,
+  } = useApp();
+
+  const [category, setCategory] = useState<ProductCategory>('all');
+  const [search, setSearch] = useState('');
+
+  const filteredProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return state.products.filter((p) => {
+      const matchCat = category === 'all' || p.category === category;
+      const matchQ = !q || p.name.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+  }, [state.products, category, search]);
+
+  const subtotal = useMemo(
+    () => activeCart.reduce((s, item) => s + item.unitPrice * item.qty, 0),
+    [activeCart]
+  );
+
+  const activePromo = useMemo(
+    () =>
+      appliedPromoCode
+        ? state.promotions.find((p) => p.code === appliedPromoCode && p.enabled)
+        : undefined,
+    [appliedPromoCode, state.promotions]
+  );
+
+  const discount =
+    activePromo && activePromo.discountValue && (!activePromo.minOrder || subtotal >= activePromo.minOrder)
+      ? Math.min(subtotal, activePromo.discountValue)
+      : 0;
+
+  const total = Math.max(0, subtotal - discount);
+  const activeTable = state.tables.find((t) => t.id === activeTableId);
+
+  return (
+    <div className="flex-1 min-w-0 flex flex-col xl:flex-row min-h-screen xl:h-screen xl:overflow-hidden">
+      {/* Left: Catalog */}
+      <section className="flex-1 min-w-0 flex flex-col p-4 md:p-5 gap-4 xl:overflow-y-auto">
+        {/* Top bar */}
+        <header className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+          <div>
+            <h1 className="font-headline text-2xl font-bold text-ink leading-tight">
+              Bán hàng (POS)
+            </h1>
+            <p className="text-xs text-ink-muted mt-0.5">
+              {state.shift.name} • Thu ngân: {state.shift.cashierName}
+            </p>
+          </div>
+
+          <div className="relative w-full sm:w-80">
+            <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm món nhanh (VD: cà phê muối, trà đào)..."
+              className="w-full rounded-xl border border-line bg-surface pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-roasted-coffee/25 focus:border-roasted-coffee"
+            />
+          </div>
+        </header>
+
+        {/* Category Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {CATEGORY_PILLS.map((pill) => {
+            const active = category === pill.id;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setCategory(pill.id)}
+                className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
+                  active
+                    ? 'bg-roasted-coffee text-pure-white border-roasted-coffee shadow-sm'
+                    : 'bg-surface text-ink-muted border-line-soft hover:bg-surface-tint hover:text-ink'
+                }`}
+              >
+                {pill.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Product Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-3.5 pb-4">
+          {filteredProducts.map((prod) => (
+            <button
+              key={prod.id}
+              type="button"
+              disabled={!prod.available}
+              onClick={() => openCustomize(prod)}
+              className={`group text-left bg-surface rounded-2xl border border-line-soft overflow-hidden shadow-sm transition-all flex flex-col ${
+                prod.available
+                  ? 'hover:border-roasted-coffee/50 hover:shadow-md cursor-pointer active:scale-[0.98]'
+                  : 'opacity-55 cursor-not-allowed'
+              }`}
+            >
+              <div className="relative aspect-square w-full overflow-hidden bg-surface-soft">
+                <SafeImage
+                  src={prod.image}
+                  alt={prod.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  fallbackLabel={prod.name}
+                />
+                {!prod.available && (
+                  <div className="absolute inset-0 bg-deep-espresso/55 flex items-center justify-center">
+                    <span className="px-3 py-1 rounded-lg bg-error text-pure-white text-xs font-bold">
+                      Hết món
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div className="p-3 flex flex-col gap-1 flex-1">
+                <h3 className="text-sm font-bold text-ink leading-snug line-clamp-2">
+                  {prod.name}
+                </h3>
+                <div className="mt-auto pt-1 flex items-center justify-between">
+                  <span className="font-headline text-base font-bold text-accent tabular-nums">
+                    {formatVND(prod.displayPrice)}
+                  </span>
+                  {prod.available && (
+                    <span className="w-7 h-7 rounded-lg bg-surface-tint text-roasted-coffee dark:text-amber-warm flex items-center justify-center group-hover:bg-roasted-coffee group-hover:text-pure-white transition-colors">
+                      <Plus className="w-4 h-4" />
+                    </span>
+                  )}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Right: Cart Panel */}
+      <aside className="xl:w-[390px] 2xl:w-[420px] shrink-0 bg-surface border-t xl:border-t-0 xl:border-l border-line-soft flex flex-col shadow-lg xl:shadow-none">
+        {/* Cart header */}
+        <div className="p-4 border-b border-line-soft flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ShoppingBag className="w-5 h-5 text-accent" />
+              <h2 className="font-headline text-base font-bold text-ink tabular-nums">
+                Đơn {activeOrderNumber}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={clearCart}
+              disabled={activeCart.length === 0}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-error-fg hover:underline disabled:opacity-40 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Xóa đơn
+            </button>
+          </div>
+
+          {/* Order type switch */}
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-soft">
+            {(
+              [
+                { id: 'dine-in', label: 'Tại quán' },
+                { id: 'takeaway', label: 'Mang về' },
+                { id: 'delivery', label: 'Giao hàng' },
+              ] as { id: OrderType; label: string }[]
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setOrderType(opt.id)}
+                className={`py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  orderType === opt.id
+                    ? 'bg-surface text-ink shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Table & Customer pickers */}
+          <div className="grid grid-cols-2 gap-2">
+            {orderType === 'dine-in' ? (
+              <select
+                value={activeTableId}
+                onChange={(e) => setActiveTableId(e.target.value)}
+                className="rounded-xl border border-line bg-canvas px-2.5 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-roasted-coffee"
+              >
+                {state.tables.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} {t.items.length > 0 ? `(${t.items.length} món)` : '(Trống)'}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActiveScreen('tables')}
+                className="rounded-xl border border-line bg-canvas px-2.5 py-2 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
+              >
+                Xem sơ đồ bàn
+              </button>
+            )}
+
+            <div className="relative flex items-center">
+              <UserPlus className="w-3.5 h-3.5 text-ink-subtle absolute left-2.5 pointer-events-none" />
+              <select
+                value={selectedCustomerId ?? ''}
+                onChange={(e) => setSelectedCustomerId(e.target.value || null)}
+                className="w-full rounded-xl border border-line bg-canvas pl-8 pr-2 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-roasted-coffee"
+              >
+                <option value="">Khách lẻ</option>
+                {state.customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Cart items */}
+        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2.5 min-h-[200px]">
+          {activeCart.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center py-10 text-ink-subtle gap-2">
+              <ShoppingBag className="w-10 h-10 opacity-35" />
+              <p className="text-sm font-medium">Chưa có món nào trong giỏ</p>
+              <p className="text-xs">Chọn đồ uống bên trái để thêm vào đơn {activeTable?.name && orderType === 'dine-in' ? activeTable.name : ''}</p>
+            </div>
+          ) : (
+            activeCart.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-xl border border-line-soft bg-canvas p-3 flex flex-col gap-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-bold text-ink leading-snug">
+                      {item.name} <span className="text-xs font-semibold text-ink-muted">({item.size})</span>
+                    </h4>
+                    <p className="text-[11px] text-ink-subtle mt-0.5 leading-snug">
+                      {[item.sugar && `${item.sugar} đường`, item.ice, ...item.toppings.map((t) => `+${t.name}`)]
+                        .filter(Boolean)
+                        .join(' • ')}
+                    </p>
+                    {item.note && (
+                      <p className="text-[11px] font-medium text-amber-fg mt-0.5">
+                        Ghi chú: {item.note}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeCartItem(item.id)}
+                    className="p-1 text-ink-subtle hover:text-error-fg cursor-pointer"
+                    aria-label="Xóa món"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="inline-flex items-center gap-1.5 bg-surface rounded-lg border border-line-soft p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => updateCartQty(item.id, -1)}
+                      className="w-6 h-6 rounded-md flex items-center justify-center text-ink hover:bg-surface-soft cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="font-mono text-xs font-bold text-ink w-6 text-center tabular-nums">
+                      {item.qty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateCartQty(item.id, 1)}
+                      className="w-6 h-6 rounded-md flex items-center justify-center text-ink hover:bg-surface-soft cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <span className="font-mono text-sm font-bold text-accent tabular-nums">
+                    {formatVND(item.unitPrice * item.qty)}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Cart Footer */}
+        <div className="p-4 border-t border-line-soft bg-surface flex flex-col gap-3">
+          <div className="flex items-center gap-2 rounded-xl border border-line bg-canvas px-3 py-2">
+            <Tag className="w-4 h-4 text-accent shrink-0" />
+            <select
+              value={appliedPromoCode ?? ''}
+              onChange={(e) => setAppliedPromoCode(e.target.value || null)}
+              className="flex-1 bg-transparent text-xs font-semibold text-ink focus:outline-none"
+            >
+              <option value="">Chọn mã khuyến mãi</option>
+              {state.promotions
+                .filter((p) => p.code && p.enabled)
+                .map((p) => (
+                  <option key={p.id} value={p.code}>
+                    {p.code} (-{formatVND(p.discountValue ?? 0)})
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1.5 text-sm">
+            <div className="flex justify-between text-ink-muted">
+              <span>Tạm tính</span>
+              <span className="font-mono tabular-nums">{formatVND(subtotal)}</span>
+            </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-sage-fg">
+                <span>Giảm giá ({activePromo?.code})</span>
+                <span className="font-mono font-semibold tabular-nums">-{formatVND(discount)}</span>
+              </div>
+            )}
+            <div className="flex justify-between items-baseline pt-1 border-t border-line-soft">
+              <span className="font-bold text-ink">Tổng cộng</span>
+              <span className="font-headline text-2xl font-bold text-accent tabular-nums">
+                {formatVND(total)}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={sendOrderToKitchen}
+              disabled={activeCart.length === 0}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-roasted-coffee bg-surface-tint py-3 text-sm font-bold text-roasted-coffee dark:text-amber-warm hover:bg-coffee-soft dark:hover:bg-kds-surface disabled:opacity-45 cursor-pointer transition-colors"
+            >
+              <ChefHat className="w-4 h-4" />
+              Báo bếp
+            </button>
+            <button
+              type="button"
+              onClick={() => openCheckout()}
+              disabled={activeCart.length === 0}
+              className="rounded-xl bg-sage-green py-3 text-sm font-bold text-pure-white hover:bg-sage-hover disabled:opacity-45 cursor-pointer transition-colors shadow-sm"
+            >
+              Thanh toán
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+};

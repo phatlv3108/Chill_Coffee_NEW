@@ -1,0 +1,632 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chill Coffee — Nhật ký chống thất thoát &amp; Phân quyền</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84b8b8ee50731998===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F7F3EE',
+        'pure-white': '#FFFFFF',
+        'roasted-coffee': '#5C3A21',
+        'sage-green': '#5B7F5E',
+        'deep-espresso': '#2C1E16',
+        'coffee-tint': '#FFEDE4',
+        'coffee-soft': '#F1DFD5',
+        'coffee-border': '#D4C3B9',
+        'coffee-muted': '#6D5A50',
+        'coffee-subtle': '#877368',
+        'espresso-surface': '#3D2D24',
+        'espresso-border': '#54433A',
+        'sage-tint': '#D3FBD3',
+        'sage-dark': '#2C4E31',
+        'sage-hover': '#436647',
+        'amber-warm': '#D97736',
+        'amber-tint': '#FFF1E6',
+        'amber-dark': '#8A4516',
+        'kds-bg': '#1C1613',
+        'kds-card': '#2A211C',
+        'kds-surface': '#382C25',
+        'kds-border': '#4A3B32',
+        'kds-text': '#F7F3EE',
+        'kds-muted': '#C7B8AE',
+        'kds-amber': '#F59E0B',
+        'kds-red': '#B91C1C',
+        'error': '#BA1A1A',
+        'error-tint': '#FFDAD6',
+        'light-primary': '#5C3A21',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F3EE',
+        'light-on-surface': '#2C1E16',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-variant': '#6D5A50',
+        'light-outline': '#D4C3B9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-original-href="4f4e06e27a09e1b7===../../theme-dark.css">/* Chill Coffee — Shared Warm Espresso Dark Mode & KDS Light Mode Overrides */
+
+html.dark,
+html.dark body {
+  background-color: #1C1613 !important;
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-warm-cream,
+html.dark [class*="bg-warm-cream/"] {
+  background-color: #1C1613 !important;
+}
+
+html.dark .bg-pure-white,
+html.dark [class*="bg-pure-white/"] {
+  background-color: #2A211C !important;
+}
+
+html.dark .bg-coffee-soft,
+html.dark .bg-coffee-tint {
+  background-color: #382C25 !important;
+}
+
+html.dark .bg-deep-espresso {
+  background-color: #140F0C !important;
+}
+
+html.dark .border-coffee-border,
+html.dark .border-coffee-soft {
+  border-color: #4A3B32 !important;
+}
+
+html.dark .text-deep-espresso {
+  color: #F7F3EE !important;
+}
+
+html.dark .text-coffee-muted,
+html.dark .text-coffee-subtle {
+  color: #C7B8AE !important;
+}
+
+html.dark .text-roasted-coffee {
+  color: #E6A972 !important;
+}
+
+html.dark .bg-roasted-coffee .text-roasted-coffee,
+html.dark .bg-pure-white .bg-roasted-coffee {
+  color: #F7F3EE !important;
+}
+
+html.dark .bg-amber-tint {
+  background-color: #3B2816 !important;
+}
+
+html.dark .text-amber-dark,
+html.dark .text-amber-warm {
+  color: #F59E0B !important;
+}
+
+html.dark .bg-sage-tint {
+  background-color: #1F3322 !important;
+}
+
+html.dark .text-sage-dark {
+  color: #9CE0A6 !important;
+}
+
+html.dark .bg-error-tint {
+  background-color: #3D1A18 !important;
+}
+
+html.dark .text-error {
+  color: #FCA5A5 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #382C25 !important;
+  color: #F7F3EE !important;
+  border-color: #4A3B32 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #C7B8AE !important;
+}
+
+html.dark .hover\:bg-coffee-soft:hover,
+html.dark .hover\:bg-warm-cream:hover {
+  background-color: #382C25 !important;
+}
+
+/* KDS Light Mode Overrides (PhaCheKDS defaults to dark) */
+html.light-kds,
+html.light-kds body,
+html.light-kds .bg-kds-bg {
+  background-color: #F7F3EE !important;
+  color: #2C1E16 !important;
+}
+
+html.light-kds .bg-kds-card {
+  background-color: #FFFFFF !important;
+}
+
+html.light-kds .bg-kds-surface {
+  background-color: #F1DFD5 !important;
+}
+
+html.light-kds .border-kds-border {
+  border-color: #D4C3B9 !important;
+}
+
+html.light-kds .text-kds-text {
+  color: #2C1E16 !important;
+}
+
+html.light-kds .text-kds-muted {
+  color: #6D5A50 !important;
+}
+
+html.light-kds .text-kds-amber {
+  color: #8A4516 !important;
+}
+
+/* Theme Toggle Switch Component */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #54433A;
+  transition: background-color 150ms ease;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-track {
+  background-color: #D97736;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.theme-toggle-btn[aria-checked="true"] .theme-toggle-thumb {
+  transform: translateX(18px);
+}
+</style>
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-espresso font-body antialiased">
+
+  <div class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-[96px_1fr]">
+
+    <!-- 1. Left Vertical Admin Sidebar ("Nhân sự & Bảo mật" active) -->
+    <aside class="bg-deep-espresso text-pure-white min-h-screen flex flex-col items-center justify-between py-gutter-xl px-gutter-sm">
+      <div class="w-full flex flex-col items-center gap-gutter-xl">
+        <div class="flex flex-col items-center gap-gutter-xs text-center">
+          <div class="w-11 h-11 rounded-md bg-roasted-coffee flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px] text-pure-white" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">coffee</span>
+          </div>
+          <span class="font-headline text-label-sm text-pure-white leading-tight" data-design-text-token="label-sm">Chill Coffee</span>
+        </div>
+
+        <nav aria-label="Điều hướng quản trị" class="w-full flex flex-col items-center gap-gutter-sm">
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Tổng quan</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu_book</span>
+            <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Thực đơn &amp; Công thức</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">inventory_2</span>
+            <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Kho nguyên liệu</span>
+          </button>
+
+          <button type="button" aria-current="page" class="w-full py-gutter-md px-gutter-xs rounded-md bg-roasted-coffee text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield_person</span>
+            <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Nhân sự &amp; Bảo mật</span>
+          </button>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-xs rounded-md text-coffee-soft hover:bg-espresso-surface hover:text-pure-white flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+            <span class="font-label text-label-sm text-center" data-design-text-token="label-sm">Báo cáo</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="w-full flex flex-col items-center gap-gutter-sm pt-gutter-lg border-t border-espresso-border">
+        <button id="theme-toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Chuyển giao diện sáng / tối" class="theme-toggle-btn flex-col gap-1 py-1.5 px-2 rounded-md hover:bg-espresso-surface transition-colors">
+          <span class="theme-toggle-track">
+            <span class="theme-toggle-thumb">
+              <span id="theme-toggle-icon" class="material-symbols-outlined text-[12px] text-deep-espresso" aria-hidden="true">light_mode</span>
+            </span>
+          </span>
+          <span id="theme-toggle-label" class="font-label text-label-sm text-coffee-soft" data-design-text-token="label-sm">Sáng</span>
+        </button>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0akjw_HbXQJK4FoFrBpC0mISDqd3amHax-3f9Ig46OxZWJdsU63B40eAQSrPZKSyyliHVZCu35UtTRblf2Oxn4nlVDAPXqu-MGVwoU3toYTWauDCfc0wjJb-qT2-Xo-K1lkvLA2KL1NeGBOsWowJDO-QKwET_v9VRXL6YleKx69Doy7EPexkk2d5QOdiuUb8qmpCdc8bc5STFLvRk_n2OTiDsEaINPJn2Onb_fSQqQsLxFx8" alt="Quản lý cửa hàng" class="w-10 h-10 rounded-full object-cover border border-espresso-border" data-stitch-original-src="40a7bee152dccec9===../../images/staff_avatar.jpg">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-sage-tint text-sage-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Quản lý</span>
+      </div>
+    </aside>
+
+    <!-- 2. Main Security & Audit Log Workspace -->
+    <main class="p-page-margin flex flex-col gap-gutter-lg min-w-0">
+
+      <!-- Top Header & Navigation Tabs -->
+      <header class="flex flex-col gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-deep-espresso" data-design-text-token="headline-lg">Nhân sự &amp; Chống thất thoát</h1>
+
+        <div role="tablist" aria-label="Phân mục bảo mật" class="flex flex-wrap items-center gap-gutter-sm border-b border-coffee-border pb-gutter-sm">
+          <button type="button" role="tab" aria-selected="true" class="px-gutter-md py-gutter-sm rounded-md bg-roasted-coffee text-pure-white font-label text-label-md whitespace-nowrap">
+            <span data-design-text-token="label-md">Nhật ký chống thất thoát (Audit Log)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-gutter-md py-gutter-sm rounded-md bg-pure-white border border-coffee-border text-deep-espresso hover:bg-coffee-soft font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Danh sách nhân viên</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-gutter-md py-gutter-sm rounded-md bg-pure-white border border-coffee-border text-deep-espresso hover:bg-coffee-soft font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Ma trận phân quyền</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Top Risk Alert Banner -->
+      <section aria-label="Cảnh báo thao tác nhạy cảm" class="bg-error-tint border border-error/30 rounded-xl px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px] text-error flex-shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+          <p class="font-body text-body-md text-deep-espresso text-pretty" data-design-text-token="body-md">Phát hiện 3 thao tác nhạy cảm hôm nay: 2 lần hủy món sau khi báo bếp, 1 lần mở két tiền thủ công không có đơn hàng.</p>
+        </div>
+
+        <button type="button" id="high-risk-filter-btn" class="px-gutter-md py-gutter-sm rounded-md bg-error hover:bg-deep-espresso text-pure-white font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Lọc thao tác rủi ro cao</span>
+        </button>
+      </section>
+
+      <!-- Filter Row -->
+      <section aria-label="Bộ lọc nhật ký" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="filter-date" class="sr-only font-label text-label-md" data-design-text-token="label-md">Thời gian</label>
+          <select id="filter-date" class="w-full bg-pure-white border border-coffee-border rounded-md px-gutter-md py-gutter-sm font-label text-label-md text-deep-espresso focus:border-roasted-coffee focus:ring-1 focus:ring-roasted-coffee">
+            <option value="today">Hôm nay (19/12/2026)</option>
+            <option value="yesterday">Hôm qua (18/12/2026)</option>
+            <option value="7days">7 ngày qua</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="filter-staff" class="sr-only font-label text-label-md" data-design-text-token="label-md">Nhân viên</label>
+          <select id="filter-staff" class="w-full bg-pure-white border border-coffee-border rounded-md px-gutter-md py-gutter-sm font-label text-label-md text-deep-espresso focus:border-roasted-coffee focus:ring-1 focus:ring-roasted-coffee">
+            <option value="all">Tất cả nhân viên</option>
+            <option value="bao">Trần Quốc Bảo (Thu ngân)</option>
+            <option value="anh">Nguyễn Minh Anh (Thu ngân)</option>
+            <option value="nam">Lê Hoàng Nam (Pha chế)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="filter-action" class="sr-only font-label text-label-md" data-design-text-token="label-md">Loại thao tác</label>
+          <select id="filter-action" class="w-full bg-pure-white border border-coffee-border rounded-md px-gutter-md py-gutter-sm font-label text-label-md text-deep-espresso focus:border-roasted-coffee focus:ring-1 focus:ring-roasted-coffee">
+            <option value="all">Tất cả thao tác</option>
+            <option value="cancel-item">Hủy món đã pha</option>
+            <option value="discount">Chiết khấu tay</option>
+            <option value="cash-drawer">Mở két tiền</option>
+            <option value="out-of-stock">Báo hết nguyên liệu</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="filter-severity" class="sr-only font-label text-label-md" data-design-text-token="label-md">Mức độ rủi ro</label>
+          <select id="filter-severity" class="w-full bg-pure-white border border-coffee-border rounded-md px-gutter-md py-gutter-sm font-label text-label-md text-deep-espresso focus:border-roasted-coffee focus:ring-1 focus:ring-roasted-coffee">
+            <option value="all">Tất cả mức độ</option>
+            <option value="high">Mức độ: Cao</option>
+            <option value="medium">Mức độ: Trung bình</option>
+            <option value="low">Mức độ: Thấp</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Detailed Audit Log Table -->
+      <section aria-label="Bảng nhật ký thao tác" class="bg-pure-white border border-coffee-border rounded-xl p-gutter-lg overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-coffee-border text-coffee-muted">
+              <th class="pb-gutter-sm pr-gutter-md font-label text-label-sm" data-design-text-token="label-sm">Thời gian</th>
+              <th class="pb-gutter-sm pr-gutter-md font-label text-label-sm" data-design-text-token="label-sm">Nhân viên</th>
+              <th class="pb-gutter-sm pr-gutter-md font-label text-label-sm" data-design-text-token="label-sm">Loại thao tác</th>
+              <th class="pb-gutter-sm pr-gutter-md font-label text-label-sm" data-design-text-token="label-sm">Đơn hàng / Giá trị ảnh hưởng</th>
+              <th class="pb-gutter-sm pr-gutter-md font-label text-label-sm" data-design-text-token="label-sm">Lý do / Chi tiết</th>
+              <th class="pb-gutter-sm font-label text-label-sm text-right" data-design-text-token="label-sm">Mức độ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-coffee-border">
+
+            <!-- Row 1: High Risk -->
+            <tr data-staff="bao" data-action="cancel-item" data-severity="high" class="audit-row">
+              <td class="py-gutter-md pr-gutter-md font-mono text-mono-sm text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">15:12</td>
+              <td class="py-gutter-md pr-gutter-md font-headline text-title-md text-deep-espresso whitespace-nowrap" data-design-text-token="title-md">Trần Quốc Bảo (Thu ngân)</td>
+              <td class="py-gutter-md pr-gutter-md">
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-error-tint text-error font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Hủy món đã gửi bếp</span>
+              </td>
+              <td class="py-gutter-md pr-gutter-md font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">#0124 • -45.000đ (1x Trà đào cam sả)</td>
+              <td class="py-gutter-md pr-gutter-md font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Khách báo chờ lâu nên hủy</td>
+              <td class="py-gutter-md text-right">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-error whitespace-nowrap" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-error inline-block" aria-hidden="true"></span>
+                  Cao
+                </span>
+              </td>
+            </tr>
+
+            <!-- Row 2: Medium Risk -->
+            <tr data-staff="anh" data-action="discount" data-severity="medium" class="audit-row">
+              <td class="py-gutter-md pr-gutter-md font-mono text-mono-sm text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">14:40</td>
+              <td class="py-gutter-md pr-gutter-md font-headline text-title-md text-deep-espresso whitespace-nowrap" data-design-text-token="title-md">Nguyễn Minh Anh (Thu ngân)</td>
+              <td class="py-gutter-md pr-gutter-md">
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-amber-tint text-amber-dark font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Chiết khấu thủ công</span>
+              </td>
+              <td class="py-gutter-md pr-gutter-md font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">#0119 • -25.000đ (15%)</td>
+              <td class="py-gutter-md pr-gutter-md font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Khách quen của chủ quán</td>
+              <td class="py-gutter-md text-right">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-amber-dark whitespace-nowrap" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-amber-warm inline-block" aria-hidden="true"></span>
+                  Trung bình
+                </span>
+              </td>
+            </tr>
+
+            <!-- Row 3: High Risk -->
+            <tr data-staff="bao" data-action="cash-drawer" data-severity="high" class="audit-row">
+              <td class="py-gutter-md pr-gutter-md font-mono text-mono-sm text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">11:05</td>
+              <td class="py-gutter-md pr-gutter-md font-headline text-title-md text-deep-espresso whitespace-nowrap" data-design-text-token="title-md">Trần Quốc Bảo (Thu ngân)</td>
+              <td class="py-gutter-md pr-gutter-md">
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-error-tint text-error font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Mở két không có giao dịch</span>
+              </td>
+              <td class="py-gutter-md pr-gutter-md font-body text-body-md text-deep-espresso tabular-nums" data-design-text-token="body-md">Két quầy 1 • 0đ</td>
+              <td class="py-gutter-md pr-gutter-md font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Đổi tiền lẻ cho khách</td>
+              <td class="py-gutter-md text-right">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-error whitespace-nowrap" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-error inline-block" aria-hidden="true"></span>
+                  Cao
+                </span>
+              </td>
+            </tr>
+
+            <!-- Row 4: Low Risk -->
+            <tr data-staff="nam" data-action="out-of-stock" data-severity="low" class="audit-row">
+              <td class="py-gutter-md pr-gutter-md font-mono text-mono-sm text-deep-espresso tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">09:15</td>
+              <td class="py-gutter-md pr-gutter-md font-headline text-title-md text-deep-espresso whitespace-nowrap" data-design-text-token="title-md">Lê Hoàng Nam (Pha chế)</td>
+              <td class="py-gutter-md pr-gutter-md">
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-warm-cream border border-coffee-border text-coffee-muted font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Báo hết nguyên liệu</span>
+              </td>
+              <td class="py-gutter-md pr-gutter-md font-body text-body-md text-deep-espresso" data-design-text-token="body-md">Bánh Croissant bơ tỏi</td>
+              <td class="py-gutter-md pr-gutter-md font-body text-body-md text-coffee-muted" data-design-text-token="body-md">Hết lô nướng sáng</td>
+              <td class="py-gutter-md text-right">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-coffee-muted whitespace-nowrap" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-coffee-muted inline-block" aria-hidden="true"></span>
+                  Thấp
+                </span>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Bottom Collapsible Preview Card: Quick Permissions (Cashier) -->
+      <section aria-label="Phân quyền nhanh Thu ngân" class="bg-pure-white border border-coffee-border rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-roasted-coffee" aria-hidden="true">admin_panel_settings</span>
+            <h2 class="font-headline text-title-lg text-deep-espresso" data-design-text-token="title-lg">Phân quyền nhanh (Thu ngân)</h2>
+          </div>
+          <button type="button" id="toggle-perms-btn" aria-expanded="true" class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-md bg-warm-cream border border-coffee-border text-deep-espresso font-label text-label-sm">
+            <span data-design-text-token="label-sm">Thu gọn</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_less</span>
+          </button>
+        </div>
+
+        <div id="quick-perms-body" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md pt-gutter-sm border-t border-coffee-border">
+          <div class="bg-warm-cream border border-coffee-border rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-deep-espresso text-pretty" data-design-text-token="body-md">Cho phép hủy món sau khi gửi bếp (Cần mã PIN Quản lý)</span>
+            <button type="button" role="switch" aria-checked="true" aria-label="Cho phép hủy món sau khi gửi bếp" class="perm-switch relative inline-flex h-6 w-11 items-center rounded-full bg-sage-green transition-colors duration-state-change flex-shrink-0">
+              <span class="inline-block h-4 w-4 transform translate-x-6 rounded-full bg-pure-white transition-transform duration-state-change"></span>
+            </button>
+          </div>
+
+          <div class="bg-warm-cream border border-coffee-border rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-deep-espresso text-pretty" data-design-text-token="body-md">Cho phép giảm giá thủ công</span>
+            <button type="button" role="switch" aria-checked="false" aria-label="Cho phép giảm giá thủ công" class="perm-switch relative inline-flex h-6 w-11 items-center rounded-full bg-coffee-border transition-colors duration-state-change flex-shrink-0">
+              <span class="inline-block h-4 w-4 transform translate-x-1 rounded-full bg-pure-white transition-transform duration-state-change"></span>
+            </button>
+          </div>
+
+          <div class="bg-warm-cream border border-coffee-border rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-deep-espresso text-pretty" data-design-text-token="body-md">Xem báo cáo doanh thu tổng</span>
+            <button type="button" role="switch" aria-checked="false" aria-label="Xem báo cáo doanh thu tổng" class="perm-switch relative inline-flex h-6 w-11 items-center rounded-full bg-coffee-border transition-colors duration-state-change flex-shrink-0">
+              <span class="inline-block h-4 w-4 transform translate-x-1 rounded-full bg-pure-white transition-transform duration-state-change"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var staffSelect = document.getElementById('filter-staff');
+      var actionSelect = document.getElementById('filter-action');
+      var severitySelect = document.getElementById('filter-severity');
+      var highRiskBtn = document.getElementById('high-risk-filter-btn');
+      var rows = document.querySelectorAll('.audit-row');
+
+      function applyFilters() {
+        var s = staffSelect.value;
+        var a = actionSelect.value;
+        var sev = severitySelect.value;
+        rows.forEach(function (row) {
+          var matchStaff = s === 'all' || row.getAttribute('data-staff') === s;
+          var matchAction = a === 'all' || row.getAttribute('data-action') === a;
+          var matchSev = sev === 'all' || row.getAttribute('data-severity') === sev;
+          row.hidden = !(matchStaff && matchAction && matchSev);
+        });
+      }
+
+      if (staffSelect) staffSelect.addEventListener('change', applyFilters);
+      if (actionSelect) actionSelect.addEventListener('change', applyFilters);
+      if (severitySelect) severitySelect.addEventListener('change', applyFilters);
+
+      if (highRiskBtn && severitySelect) {
+        highRiskBtn.addEventListener('click', function () {
+          severitySelect.value = severitySelect.value === 'high' ? 'all' : 'high';
+          applyFilters();
+        });
+      }
+
+      var switches = document.querySelectorAll('.perm-switch');
+      switches.forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          var isChecked = sw.getAttribute('aria-checked') === 'true';
+          var knob = sw.querySelector('span');
+          sw.setAttribute('aria-checked', String(!isChecked));
+          if (isChecked) {
+            sw.classList.remove('bg-sage-green');
+            sw.classList.add('bg-coffee-border');
+            knob.classList.remove('translate-x-6');
+            knob.classList.add('translate-x-1');
+          } else {
+            sw.classList.remove('bg-coffee-border');
+            sw.classList.add('bg-sage-green');
+            knob.classList.remove('translate-x-1');
+            knob.classList.add('translate-x-6');
+          }
+        });
+      });
+
+      var togglePermsBtn = document.getElementById('toggle-perms-btn');
+      var permsBody = document.getElementById('quick-perms-body');
+      if (togglePermsBtn && permsBody) {
+        togglePermsBtn.addEventListener('click', function () {
+          var expanded = togglePermsBtn.getAttribute('aria-expanded') === 'true';
+          togglePermsBtn.setAttribute('aria-expanded', String(!expanded));
+          permsBody.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle-switch');
+      var icon = document.getElementById('theme-toggle-icon');
+      var label = document.getElementById('theme-toggle-label');
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        if (btn) btn.setAttribute('aria-checked', String(dark));
+        if (icon) icon.textContent = dark ? 'dark_mode' : 'light_mode';
+        if (label) label.textContent = dark ? 'Tối' : 'Sáng';
+      }
+      var saved = false;
+      try { saved = localStorage.getItem('chill-coffee-theme') === 'dark'; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = !document.documentElement.classList.contains('dark');
+          applyTheme(next);
+          try { localStorage.setItem('chill-coffee-theme', next ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
