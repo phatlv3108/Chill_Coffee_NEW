@@ -58,6 +58,17 @@ import {
   SheetsSyncLog,
   validateAppsScriptUrl,
 } from '../utils/sheetsSync';
+import {
+  buildLanSyncSignature,
+  createLanBackup,
+  fetchLanInfo,
+  fetchLanState,
+  getLanClientId,
+  LanServerInfo,
+  LanSyncStatus,
+  mergeRemoteKdsTimers,
+  pushLanState,
+} from '../utils/lanSync';
 
 interface PersistedState {
   products: Product[];
@@ -109,62 +120,46 @@ function loadInitialSheetsConfig(): SheetsSyncConfig {
   };
 }
 
+function normalizePersistedState(partial: Partial<PersistedState>): PersistedState {
+  return {
+    products: Array.isArray(partial.products) ? partial.products : INITIAL_PRODUCTS,
+    tables: Array.isArray(partial.tables) ? partial.tables : INITIAL_TABLES,
+    kdsTickets: Array.isArray(partial.kdsTickets) ? partial.kdsTickets : INITIAL_KDS_TICKETS,
+    inventory: Array.isArray(partial.inventory) ? partial.inventory : INITIAL_INVENTORY,
+    invTransactions: Array.isArray(partial.invTransactions) ? partial.invTransactions : INITIAL_INV_TRANSACTIONS,
+    customers: Array.isArray(partial.customers) ? partial.customers : INITIAL_CUSTOMERS,
+    promotions: Array.isArray(partial.promotions) ? partial.promotions : INITIAL_PROMOTIONS,
+    shift: partial.shift && typeof partial.shift === 'object' ? partial.shift : INITIAL_SHIFT,
+    auditLogs: Array.isArray(partial.auditLogs) ? partial.auditLogs : INITIAL_AUDIT_LOGS,
+    staff: Array.isArray(partial.staff) ? partial.staff : INITIAL_STAFF,
+    permissions: Array.isArray(partial.permissions) ? partial.permissions : INITIAL_PERMISSIONS,
+    completedOrders: Array.isArray(partial.completedOrders) ? partial.completedOrders : [],
+    orders: Array.isArray(partial.orders) ? partial.orders : INITIAL_ORDERS,
+    stocktakeItems: Array.isArray(partial.stocktakeItems) ? partial.stocktakeItems : INITIAL_STOCKTAKE_ITEMS,
+    nextOrderSeq: typeof partial.nextOrderSeq === 'number' ? partial.nextOrderSeq : 131,
+    pointsRate: typeof partial.pointsRate === 'number' ? partial.pointsRate : 2500,
+    pointRedeemValue: typeof partial.pointRedeemValue === 'number' ? partial.pointRedeemValue : 100,
+    inventoryCategories:
+      Array.isArray(partial.inventoryCategories) && partial.inventoryCategories.length > 0
+        ? partial.inventoryCategories
+        : DEFAULT_INVENTORY_CATEGORIES,
+    sampleDataCleared: Boolean(partial.sampleDataCleared),
+  };
+}
+
 function loadInitialState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
       if (parsed.products && parsed.tables && parsed.kdsTickets) {
-        return {
-          products: parsed.products,
-          tables: parsed.tables,
-          kdsTickets: parsed.kdsTickets,
-          inventory: parsed.inventory ?? INITIAL_INVENTORY,
-          invTransactions: parsed.invTransactions ?? INITIAL_INV_TRANSACTIONS,
-          customers: parsed.customers ?? INITIAL_CUSTOMERS,
-          promotions: parsed.promotions ?? INITIAL_PROMOTIONS,
-          shift: parsed.shift ?? INITIAL_SHIFT,
-          auditLogs: parsed.auditLogs ?? INITIAL_AUDIT_LOGS,
-          staff: parsed.staff ?? INITIAL_STAFF,
-          permissions: parsed.permissions ?? INITIAL_PERMISSIONS,
-          completedOrders: parsed.completedOrders ?? [],
-          orders: parsed.orders ?? INITIAL_ORDERS,
-          stocktakeItems: parsed.stocktakeItems ?? INITIAL_STOCKTAKE_ITEMS,
-          nextOrderSeq: parsed.nextOrderSeq ?? 131,
-          pointsRate: parsed.pointsRate ?? 2500,
-          pointRedeemValue: parsed.pointRedeemValue ?? 100,
-          inventoryCategories:
-            Array.isArray(parsed.inventoryCategories) && parsed.inventoryCategories.length > 0
-              ? parsed.inventoryCategories
-              : DEFAULT_INVENTORY_CATEGORIES,
-          sampleDataCleared: Boolean(parsed.sampleDataCleared),
-        };
+        return normalizePersistedState(parsed);
       }
     }
   } catch {
     // Fallback to seed data
   }
-  return {
-    products: INITIAL_PRODUCTS,
-    tables: INITIAL_TABLES,
-    kdsTickets: INITIAL_KDS_TICKETS,
-    inventory: INITIAL_INVENTORY,
-    invTransactions: INITIAL_INV_TRANSACTIONS,
-    customers: INITIAL_CUSTOMERS,
-    promotions: INITIAL_PROMOTIONS,
-    shift: INITIAL_SHIFT,
-    auditLogs: INITIAL_AUDIT_LOGS,
-    staff: INITIAL_STAFF,
-    permissions: INITIAL_PERMISSIONS,
-    completedOrders: [],
-    orders: INITIAL_ORDERS,
-    stocktakeItems: INITIAL_STOCKTAKE_ITEMS,
-    nextOrderSeq: 131,
-    pointsRate: 2500,
-    pointRedeemValue: 100,
-    inventoryCategories: DEFAULT_INVENTORY_CATEGORIES,
-    sampleDataCleared: false,
-  };
+  return normalizePersistedState({});
 }
 
 function loadInitialUser(): AuthUser | null {
@@ -290,6 +285,11 @@ interface AppContextValue {
   disconnectSheets: () => void;
   clearSampleData: (mode: ClearDataMode, alsoPushSheets?: boolean) => Promise<void>;
   restoreSampleData: () => void;
+  lanSyncStatus: LanSyncStatus;
+  lanInfo: LanServerInfo | null;
+  lanLastSyncedAt: string | null;
+  refreshLanState: () => Promise<boolean>;
+  triggerLanBackup: () => Promise<boolean>;
   toasts: ToastMessage[];
   dismissToast: (id: string) => void;
   pushToast: (text: string, tone?: ToastMessage['tone']) => void;
@@ -306,6 +306,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const skipNextAutoSyncRef = useRef<boolean>(true);
   const stateRef = useRef<PersistedState>(state);
   stateRef.current = state;
+
+  const [lanSyncStatus, setLanSyncStatus] = useState<LanSyncStatus>('connecting');
+  const [lanInfo, setLanInfo] = useState<LanServerInfo | null>(null);
+  const [lanLastSyncedAt, setLanLastSyncedAt] = useState<string | null>(null);
+  const [lanRetryTick, setLanRetryTick] = useState<number>(0);
+  const lanClientIdRef = useRef<string>(getLanClientId());
+  const serverVersionRef = useRef<number>(0);
+  const lastSyncedSignatureRef = useRef<string>('');
+  const lanReadyRef = useRef<boolean>(false);
+  const forceNextLanPushRef = useRef<boolean>(false);
+  const lanPushTimerRef = useRef<number | null>(null);
+  const isHydratingFromLanRef = useRef<boolean>(false);
+  const lanPushInFlightRef = useRef<boolean>(false);
 
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => loadInitialUser());
   const [activeScreen, setActiveScreenState] = useState<ScreenId>(() => {
@@ -1885,6 +1898,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const res = await pullStateFromAppsScript(urlCheck.normalizedUrl, stateRef.current, sheetsToken);
     if (res.ok && res.data) {
       skipNextAutoSyncRef.current = true;
+      forceNextLanPushRef.current = true;
       setState({
         ...res.data.state,
         inventoryCategories:
@@ -1939,6 +1953,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sampleDataCleared: true,
       };
       skipNextAutoSyncRef.current = true;
+      forceNextLanPushRef.current = true;
       setState(clearedState);
       stateRef.current = clearedState;
       setTakeawayCart([]);
@@ -2007,6 +2022,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       inventoryCategories: seedBase.inventoryCategories ?? DEFAULT_INVENTORY_CATEGORIES,
       sampleDataCleared: false,
     };
+    forceNextLanPushRef.current = true;
     setState(seedState);
     stateRef.current = seedState;
     setTakeawayCart([]);
@@ -2069,6 +2085,283 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 2500);
     return () => window.clearTimeout(timer);
   }, [businessSyncSignature, sheetsConfig.autoSync, sheetsConfig.webAppUrl, pushToGoogleSheets]);
+
+  const applyRemoteLanState = useCallback(
+    (remoteState: Partial<PersistedState>, version: number, updatedAt: string | null) => {
+      const normalized = normalizePersistedState(remoteState);
+      const merged: PersistedState = {
+        ...normalized,
+        kdsTickets: mergeRemoteKdsTimers(stateRef.current.kdsTickets, normalized.kdsTickets),
+      };
+      const nextSignature = buildLanSyncSignature(merged);
+      serverVersionRef.current = version;
+      lastSyncedSignatureRef.current = nextSignature;
+      skipNextAutoSyncRef.current = true;
+      isHydratingFromLanRef.current = true;
+      stateRef.current = merged;
+      setState(merged);
+      setLanLastSyncedAt(updatedAt ?? new Date().toISOString());
+      setLanSyncStatus('connected');
+    },
+    []
+  );
+
+  const refreshLanState = useCallback(async (): Promise<boolean> => {
+    const [res, info] = await Promise.all([fetchLanState(), fetchLanInfo()]);
+    if (info) {
+      setLanInfo(info);
+    }
+    if (!res.ok) {
+      setLanSyncStatus(lanReadyRef.current ? 'error' : 'offline');
+      return false;
+    }
+    lanReadyRef.current = true;
+    if (res.exists && res.state) {
+      const normalizedIncoming = normalizePersistedState(res.state);
+      const incomingSignature = buildLanSyncSignature(normalizedIncoming);
+      if (
+        res.version !== serverVersionRef.current ||
+        incomingSignature !== lastSyncedSignatureRef.current
+      ) {
+        applyRemoteLanState(res.state, res.version, res.updatedAt);
+      } else {
+        setLanSyncStatus('connected');
+        if (res.updatedAt) setLanLastSyncedAt(res.updatedAt);
+      }
+    } else {
+      setLanSyncStatus('connected');
+    }
+    return true;
+  }, [applyRemoteLanState]);
+
+  const triggerLanBackup = useCallback(async (): Promise<boolean> => {
+    const res = await createLanBackup();
+    if (res.ok && res.backup) {
+      pushToast(`Đã tạo bản sao lưu LAN: ${res.backup.name}`, 'success');
+      return true;
+    }
+    pushToast(res.error ?? 'Không thể tạo bản sao lưu trên máy chủ LAN', 'error');
+    return false;
+  }, [pushToast]);
+
+  // Initial LAN bootstrap + SSE realtime subscription
+  useEffect(() => {
+    let cancelled = false;
+    let eventSource: EventSource | null = null;
+    let sseErrored = false;
+    const clientId = lanClientIdRef.current;
+
+    const bootstrap = async () => {
+      const [stateRes, infoRes] = await Promise.all([fetchLanState(), fetchLanInfo()]);
+      if (cancelled) return;
+
+      if (infoRes) {
+        setLanInfo(infoRes);
+      }
+
+      if (!stateRes.ok) {
+        lanReadyRef.current = false;
+        setLanSyncStatus('offline');
+        return;
+      }
+
+      lanReadyRef.current = true;
+
+      if (stateRes.exists && stateRes.state) {
+        applyRemoteLanState(stateRes.state, stateRes.version, stateRes.updatedAt);
+      } else {
+        const initialSig = buildLanSyncSignature(stateRef.current);
+        const pushRes = await pushLanState(stateRef.current, 0, clientId, false);
+        if (cancelled) return;
+        if (pushRes.ok && typeof pushRes.version === 'number') {
+          serverVersionRef.current = pushRes.version;
+          lastSyncedSignatureRef.current = initialSig;
+          setLanLastSyncedAt(pushRes.updatedAt ?? new Date().toISOString());
+          setLanSyncStatus('connected');
+        } else if (pushRes.conflict && pushRes.state && typeof pushRes.version === 'number') {
+          applyRemoteLanState(pushRes.state, pushRes.version, pushRes.updatedAt ?? null);
+        } else {
+          setLanSyncStatus('error');
+        }
+      }
+
+      if (cancelled || typeof EventSource === 'undefined') return;
+
+      eventSource = new EventSource(`/api/events?clientId=${encodeURIComponent(clientId)}`);
+
+      eventSource.onopen = () => {
+        if (cancelled) return;
+        if (sseErrored) {
+          sseErrored = false;
+          void refreshLanState();
+        }
+      };
+
+      eventSource.addEventListener('connected', (event: MessageEvent) => {
+        if (cancelled) return;
+        try {
+          const payload = JSON.parse(event.data) as {
+            connectedClients?: number;
+            version?: number;
+            updatedAt?: string | null;
+          };
+          setLanSyncStatus('connected');
+          if (typeof payload.connectedClients === 'number') {
+            setLanInfo((prev) =>
+              prev ? { ...prev, connectedClients: payload.connectedClients! } : prev
+            );
+          }
+          if (payload.updatedAt) {
+            setLanLastSyncedAt(payload.updatedAt);
+          }
+        } catch {
+          // Ignore malformed SSE payload
+        }
+      });
+
+      eventSource.addEventListener('clients', (event: MessageEvent) => {
+        if (cancelled) return;
+        try {
+          const payload = JSON.parse(event.data) as { connectedClients?: number };
+          if (typeof payload.connectedClients === 'number') {
+            setLanInfo((prev) =>
+              prev ? { ...prev, connectedClients: payload.connectedClients! } : prev
+            );
+          }
+        } catch {
+          // Ignore malformed SSE payload
+        }
+      });
+
+      eventSource.addEventListener('state', (event: MessageEvent) => {
+        if (cancelled) return;
+        try {
+          const payload = JSON.parse(event.data) as {
+            clientId?: string;
+            version?: number;
+            updatedAt?: string | null;
+            state?: Partial<PersistedState> | null;
+          };
+          if (payload.clientId === clientId) return;
+          if (!payload.state || typeof payload.version !== 'number') return;
+          if (payload.version < serverVersionRef.current) return;
+          applyRemoteLanState(payload.state, payload.version, payload.updatedAt ?? null);
+        } catch {
+          // Ignore malformed SSE payload
+        }
+      });
+
+      eventSource.onerror = () => {
+        if (cancelled) return;
+        sseErrored = true;
+        if (lanReadyRef.current) {
+          setLanSyncStatus('error');
+        }
+      };
+    };
+
+    void bootstrap();
+
+    return () => {
+      cancelled = true;
+      if (eventSource) {
+        eventSource.close();
+      }
+      if (lanPushTimerRef.current !== null) {
+        window.clearTimeout(lanPushTimerRef.current);
+        lanPushTimerRef.current = null;
+      }
+    };
+  }, [applyRemoteLanState, refreshLanState]);
+
+  // Refresh LAN state when phone wakes up or reconnects to Wi-Fi
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && lanReadyRef.current) {
+        void refreshLanState();
+      }
+    };
+    const handleOnline = () => {
+      if (lanReadyRef.current) {
+        void refreshLanState();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [refreshLanState]);
+
+  // Debounced LAN push triggered ONLY on meaningful business mutations (ignores 1s KDS timer)
+  const lanSyncSignature = useMemo(() => buildLanSyncSignature(state), [state]);
+
+  useEffect(() => {
+    if (!lanReadyRef.current) return;
+    if (lanSyncSignature === lastSyncedSignatureRef.current) {
+      isHydratingFromLanRef.current = false;
+      return;
+    }
+    if (isHydratingFromLanRef.current) {
+      isHydratingFromLanRef.current = false;
+      return;
+    }
+    if (lanPushInFlightRef.current) return;
+
+    if (lanPushTimerRef.current !== null) {
+      window.clearTimeout(lanPushTimerRef.current);
+      lanPushTimerRef.current = null;
+    }
+
+    lanPushTimerRef.current = window.setTimeout(() => {
+      lanPushTimerRef.current = null;
+      if (!lanReadyRef.current || lanPushInFlightRef.current) return;
+
+      const snapshot = stateRef.current;
+      const sentSignature = buildLanSyncSignature(snapshot);
+      if (sentSignature === lastSyncedSignatureRef.current) return;
+
+      const force = forceNextLanPushRef.current;
+      forceNextLanPushRef.current = false;
+      lanPushInFlightRef.current = true;
+      setLanSyncStatus('syncing');
+
+      void pushLanState(snapshot, serverVersionRef.current, lanClientIdRef.current, force)
+        .then((res) => {
+          lanPushInFlightRef.current = false;
+          if (res.ok && typeof res.version === 'number') {
+            serverVersionRef.current = res.version;
+            lastSyncedSignatureRef.current = sentSignature;
+            setLanLastSyncedAt(res.updatedAt ?? new Date().toISOString());
+            setLanSyncStatus('connected');
+
+            const latestSignature = buildLanSyncSignature(stateRef.current);
+            if (latestSignature !== sentSignature) {
+              setLanRetryTick((tick) => tick + 1);
+            }
+            return;
+          }
+          if (res.conflict && res.state && typeof res.version === 'number') {
+            applyRemoteLanState(res.state, res.version, res.updatedAt ?? null);
+            pushToast('Đã đồng bộ dữ liệu mới nhất từ thiết bị khác', 'info');
+            return;
+          }
+          setLanSyncStatus('error');
+        })
+        .catch(() => {
+          lanPushInFlightRef.current = false;
+          setLanSyncStatus('error');
+        });
+    }, 200);
+
+    return () => {
+      if (lanPushTimerRef.current !== null) {
+        window.clearTimeout(lanPushTimerRef.current);
+        lanPushTimerRef.current = null;
+      }
+    };
+  }, [lanSyncSignature, lanRetryTick, applyRemoteLanState, pushToast]);
 
   const value: AppContextValue = {
     currentUser,
@@ -2176,6 +2469,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     disconnectSheets,
     clearSampleData,
     restoreSampleData,
+    lanSyncStatus,
+    lanInfo,
+    lanLastSyncedAt,
+    refreshLanState,
+    triggerLanBackup,
     toasts,
     dismissToast,
     pushToast,

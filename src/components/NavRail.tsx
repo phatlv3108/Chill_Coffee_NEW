@@ -43,10 +43,43 @@ const NAV_ITEMS: { id: ScreenId; label: string; icon: React.ComponentType<{ clas
 ];
 
 export const NavRail: React.FC = () => {
-  const { activeScreen, setActiveScreen, isDark, toggleTheme, state, currentUser, logoutToSwitchShift, sheetsConfig } = useApp();
+  const {
+    activeScreen,
+    setActiveScreen,
+    isDark,
+    toggleTheme,
+    state,
+    currentUser,
+    logoutToSwitchShift,
+    sheetsConfig,
+    lanSyncStatus,
+    lanInfo,
+  } = useApp();
   const pendingKds = state.kdsTickets.filter((t) => t.status !== 'done').length;
   const activeOrders = state.orders.filter((o) => o.status !== 'completed').length;
   const sheetsConnected = Boolean(sheetsConfig.webAppUrl && validateAppsScriptUrl(sheetsConfig.webAppUrl).valid);
+
+  const lanDotClass =
+    lanSyncStatus === 'connected'
+      ? 'bg-emerald-400'
+      : lanSyncStatus === 'connecting' || lanSyncStatus === 'syncing'
+        ? 'bg-amber-warm animate-pulse'
+        : lanSyncStatus === 'error'
+          ? 'bg-error'
+          : 'bg-kds-muted/60';
+  const lanStatusLabel =
+    lanSyncStatus === 'connected'
+      ? 'Đã kết nối'
+      : lanSyncStatus === 'syncing'
+        ? 'Đang đồng bộ'
+        : lanSyncStatus === 'connecting'
+          ? 'Đang kết nối'
+          : lanSyncStatus === 'error'
+            ? 'Lỗi kết nối'
+            : 'Ngoại tuyến cục bộ';
+  const lanTooltip = lanInfo
+    ? `LAN: ${lanStatusLabel} • ${lanInfo.connectedClients} thiết bị`
+    : `LAN: ${lanStatusLabel}`;
 
   return (
     <aside className="hidden lg:flex bg-rail text-warm-cream w-24 min-h-screen shrink-0 flex-col items-center justify-between px-1.5 py-3.5 border-r border-espresso-border/60 gap-2">
@@ -106,6 +139,14 @@ export const NavRail: React.FC = () => {
 
       {/* Footer actions */}
       <div className="flex flex-col items-center gap-2 shrink-0 pt-1 border-t border-espresso-border/50 w-full">
+        <div
+          title={lanTooltip}
+          aria-label={lanTooltip}
+          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-espresso-surface/80 text-[10px] font-semibold text-kds-muted"
+        >
+          <span className={`w-2 h-2 rounded-full shrink-0 ${lanDotClass}`} />
+          <span>LAN</span>
+        </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"

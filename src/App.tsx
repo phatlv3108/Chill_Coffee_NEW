@@ -28,7 +28,7 @@ import { TablesScreen } from './screens/TablesScreen';
 import { AppProvider, useApp } from './store/AppContext';
 import { ScreenId } from './types';
 
-const CORE_MOBILE_TABS: ScreenId[] = ['tables', 'pos', 'orders', 'overview'];
+const CORE_MOBILE_TABS: ScreenId[] = ['tables', 'pos', 'orders', 'kds', 'overview'];
 
 const AppShell: React.FC = () => {
   const { activeScreen, currentUser } = useApp();

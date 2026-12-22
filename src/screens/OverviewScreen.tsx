@@ -6,21 +6,29 @@ import {
   ChevronRight,
   ClipboardCheck,
   Clock,
+  Copy,
   Database,
+  Download,
   Flame,
+  HardDriveDownload,
   LogOut,
   Moon,
   Package,
+  RefreshCw,
   ShieldAlert,
+  Smartphone,
   Sun,
   Tag,
   TrendingUp,
   Users,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { OVERVIEW_DATASETS } from '../data/seedData';
 import { useApp } from '../store/AppContext';
 import { ScreenId } from '../types';
+import { copyTextSafe } from '../utils/clipboard';
 import { formatVND } from '../utils/format';
 
 type OverviewRange = keyof typeof OVERVIEW_DATASETS;
@@ -43,9 +51,99 @@ const QUICK_LINKS: {
   { id: 'sheets', label: 'Google Sheets DB', desc: 'Đồng bộ Apps Script', icon: Database, accentClass: 'bg-sage-bg text-sage-fg' },
 ];
 
+function formatLanSyncedTime(iso: string | null): string {
+  if (!iso) return 'Chưa đồng bộ';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleTimeString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+}
+
 export const OverviewScreen: React.FC = () => {
-  const { state, currentUser, setActiveScreen, isDark, toggleTheme, logoutToSwitchShift } = useApp();
+  const {
+    state,
+    currentUser,
+    setActiveScreen,
+    isDark,
+    toggleTheme,
+    logoutToSwitchShift,
+    lanSyncStatus,
+    lanInfo,
+    lanLastSyncedAt,
+    refreshLanState,
+    triggerLanBackup,
+    pushToast,
+  } = useApp();
   const [range, setRange] = useState<OverviewRange>('today');
+  const [lanRefreshing, setLanRefreshing] = useState(false);
+  const [lanBackingUp, setLanBackingUp] = useState(false);
+
+  const handleRefreshLan = async () => {
+    setLanRefreshing(true);
+    try {
+      const ok = await refreshLanState();
+      if (ok) {
+        pushToast('Đã đồng bộ lại dữ liệu từ máy chủ LAN', 'success');
+      } else {
+        pushToast('Chưa kết nối được máy chủ LAN', 'warning');
+      }
+    } finally {
+      setLanRefreshing(false);
+    }
+  };
+
+  const handleBackupLan = async () => {
+    setLanBackingUp(true);
+    try {
+      await triggerLanBackup();
+    } finally {
+      setLanBackingUp(false);
+    }
+  };
+
+  const handleCopyLanUrl = async (url: string) => {
+    const copied = await copyTextSafe(url);
+    if (copied) {
+      pushToast(`Đã sao chép đường dẫn: ${url}`, 'success');
+    } else {
+      pushToast('Không thể sao chép tự động, vui lòng chép thủ công', 'warning');
+    }
+  };
+
+  const lanMeta =
+    lanSyncStatus === 'connected'
+      ? {
+          label: 'Đã kết nối',
+          badgeClass: 'bg-sage-bg text-sage-fg border-sage-green/40',
+          dotClass: 'bg-sage-green',
+        }
+      : lanSyncStatus === 'syncing'
+        ? {
+            label: 'Đang đồng bộ',
+            badgeClass: 'bg-amber-bg text-amber-fg border-amber-warm/40',
+            dotClass: 'bg-amber-warm animate-pulse',
+          }
+        : lanSyncStatus === 'connecting'
+          ? {
+              label: 'Đang kết nối',
+              badgeClass: 'bg-amber-bg text-amber-fg border-amber-warm/40',
+              dotClass: 'bg-amber-warm animate-pulse',
+            }
+          : lanSyncStatus === 'error'
+            ? {
+                label: 'Lỗi kết nối',
+                badgeClass: 'bg-error-bg text-error-fg border-error/40',
+                dotClass: 'bg-error',
+              }
+            : {
+                label: 'Ngoại tuyến cục bộ',
+                badgeClass: 'bg-surface-soft text-ink-muted border-line',
+                dotClass: 'bg-ink-subtle',
+              };
 
   const baseDs = OVERVIEW_DATASETS[range];
   const sessionAddedRevenue = state.completedOrders.reduce((s, o) => s + o.total, 0);
@@ -330,6 +428,115 @@ export const OverviewScreen: React.FC = () => {
             </div>
           </section>
         </div>
+
+        {/* LAN Connection & Mobile Sync Card */}
+        <section className="rounded-2xl bg-surface border border-line p-4 lg:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  lanSyncStatus === 'connected' || lanSyncStatus === 'syncing'
+                    ? 'bg-sage-bg text-sage-fg'
+                    : lanSyncStatus === 'error'
+                      ? 'bg-error-bg text-error-fg'
+                      : 'bg-surface-soft text-ink-muted'
+                }`}
+              >
+                {lanSyncStatus === 'offline' ? (
+                  <WifiOff className="w-5 h-5" />
+                ) : (
+                  <Wifi className="w-5 h-5" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="font-headline text-base font-bold text-ink">
+                    Kết nối LAN &amp; Điện thoại
+                  </h2>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${lanMeta.badgeClass}`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${lanMeta.dotClass}`} />
+                    {lanMeta.label}
+                  </span>
+                </div>
+                <p className="text-xs text-ink-muted mt-0.5">
+                  {lanSyncStatus === 'offline'
+                    ? 'Đang chạy chế độ cục bộ trên trình duyệt này'
+                    : `${lanInfo?.connectedClients ?? 0} thiết bị đang mở • Đồng bộ gần nhất: ${formatLanSyncedTime(lanLastSyncedAt)}`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleRefreshLan()}
+                disabled={lanRefreshing}
+                className="h-9 px-3 rounded-xl bg-surface-soft hover:bg-line/50 border border-line text-xs font-semibold text-ink inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${lanRefreshing || lanSyncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                />
+                Đồng bộ lại
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleBackupLan()}
+                disabled={lanBackingUp || lanSyncStatus === 'offline'}
+                className="h-9 px-3 rounded-xl bg-roasted-coffee hover:bg-deep-espresso text-pure-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <HardDriveDownload className="w-3.5 h-3.5" />
+                {lanBackingUp ? 'Đang lưu...' : 'Sao lưu ngay'}
+              </button>
+              <a
+                href="/api/backup/download"
+                download
+                className={`h-9 px-3 rounded-xl bg-canvas hover:bg-surface-soft border border-line text-xs font-semibold text-ink inline-flex items-center gap-1.5 ${
+                  lanSyncStatus === 'offline' ? 'pointer-events-none opacity-50' : ''
+                }`}
+              >
+                <Download className="w-3.5 h-3.5" />
+                Tải file sao lưu
+              </a>
+            </div>
+          </div>
+
+          {lanInfo && lanInfo.lanUrls.length > 0 ? (
+            <div className="rounded-xl bg-canvas border border-line-soft p-3 space-y-2">
+              <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                <Smartphone className="w-3.5 h-3.5 text-roasted-coffee dark:text-amber-warm" />
+                Mở địa chỉ sau trên điện thoại / máy tính bảng cùng Wi-Fi để dùng chung dữ liệu thời gian thực:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {lanInfo.lanUrls.map((url) => (
+                  <div
+                    key={url}
+                    className="flex items-center justify-between gap-2 rounded-lg bg-surface border border-line-soft px-3 py-2"
+                  >
+                    <span className="font-mono text-xs font-semibold text-ink truncate">
+                      {url}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyLanUrl(url)}
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-tint text-roasted-coffee dark:text-amber-warm text-[11px] font-bold hover:opacity-90 cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      Sao chép link
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl bg-canvas border border-line-soft px-3.5 py-2.5 text-xs text-ink-muted">
+              Chưa phát hiện máy chủ LAN đang chạy. Để đồng bộ nhiều điện thoại qua Wi-Fi, hãy khởi chạy{' '}
+              <code className="font-mono font-semibold text-ink">chay-chill-coffee.bat</code> hoặc chạy lệnh{' '}
+              <code className="font-mono font-semibold text-ink">npm start</code> trên máy tính chính.
+            </div>
+          )}
+        </section>
 
         {/* Quick Management Shortcuts (Mobile + Desktop) */}
         <section>

@@ -7,7 +7,12 @@
     "dev": "vite --port 3000 --host",
     "build": "vite build",
     "lint": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "node server/index.mjs",
+    "start:open": "node server/index.mjs --open",
+    "serve:lan": "npm run build && node server/index.mjs",
+    "test:server": "node --test server/server.test.mjs",
+    "test": "node scripts/run-tests.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.546.0",

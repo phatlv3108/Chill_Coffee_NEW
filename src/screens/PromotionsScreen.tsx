@@ -5,6 +5,7 @@ import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
 import { PromoStatus, PromoType, Promotion } from '../types';
 import { formatVND } from '../utils/format';
+import { copyTextSafe } from '../utils/clipboard';
 
 export const PromotionsScreen: React.FC = () => {
   const {
@@ -88,12 +89,13 @@ export const PromotionsScreen: React.FC = () => {
   };
 
   const handleCopy = (promoCode: string) => {
-    try {
-      void navigator.clipboard?.writeText(promoCode);
-    } catch {
-      /* ignore */
-    }
-    pushToast(`Đã sao chép mã ưu đãi: ${promoCode}`, 'info');
+    void copyTextSafe(promoCode).then((copied) => {
+      if (copied) {
+        pushToast(`Đã sao chép mã ưu đãi: ${promoCode}`, 'info');
+      } else {
+        pushToast(`Không thể sao chép tự động, vui lòng chép mã: ${promoCode}`, 'warning');
+      }
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {

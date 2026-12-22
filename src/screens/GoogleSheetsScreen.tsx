@@ -23,6 +23,7 @@ import React, { useMemo, useState } from 'react';
 import { ClearSampleDataModal } from '../components/ClearSampleDataModal';
 import { MobileSecondaryHeader } from '../components/MobileSecondaryHeader';
 import { useApp } from '../store/AppContext';
+import { copyTextSafe } from '../utils/clipboard';
 import {
   generateAppsScriptCode,
   SHEET_SCHEMA_OVERVIEW,
@@ -85,12 +86,12 @@ export const GoogleSheetsScreen: React.FC = () => {
   };
 
   const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(scriptCode);
+    const copied = await copyTextSafe(scriptCode);
+    if (copied) {
       setCopiedScript(true);
       pushToast('Đã sao chép mã Apps Script (Code.gs)', 'success');
       window.setTimeout(() => setCopiedScript(false), 2200);
-    } catch {
+    } else {
       pushToast('Không thể sao chép tự động, hãy chọn và sao chép trực tiếp khung mã', 'warning');
     }
   };

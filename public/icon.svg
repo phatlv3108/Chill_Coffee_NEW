@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Chill Coffee POS">
+  <rect width="512" height="512" rx="112" fill="#5C3A21" />
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#C88A4B" stroke-opacity="0.35" stroke-width="10" />
+  <!-- Steam -->
+  <path d="M204 156c0-20 18-26 18-46s-18-24-18-40" fill="none" stroke="#C88A4B" stroke-width="18" stroke-linecap="round" />
+  <path d="M262 152c0-20 18-26 18-46s-18-24-18-40" fill="none" stroke="#C88A4B" stroke-width="18" stroke-linecap="round" />
+  <path d="M320 160c0-18 16-24 16-42s-16-22-16-36" fill="none" stroke="#C88A4B" stroke-width="18" stroke-linecap="round" />
+  <!-- Cup handle -->
+  <path d="M356 228h28c28 0 50 22 50 50s-22 50-50 50h-34" fill="none" stroke="#FAF6F0" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Cup body -->
+  <path d="M124 202h242v100c0 60-48 108-108 108h-26c-60 0-108-48-108-108V202z" fill="#FAF6F0" />
+  <!-- Coffee accent band -->
+  <rect x="150" y="232" width="190" height="24" rx="12" fill="#C88A4B" />
+  <!-- Saucer -->
+  <rect x="108" y="424" width="296" height="26" rx="13" fill="#FAF6F0" />
+</svg>

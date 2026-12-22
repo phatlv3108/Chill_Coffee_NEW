@@ -37,7 +37,7 @@ export const KdsScreen: React.FC = () => {
 
   return (
     <div
-      className={`flex-1 min-w-0 p-4 md:p-6 flex flex-col gap-5 overflow-y-auto ${
+      className={`flex-1 min-w-0 p-4 md:p-6 pb-24 lg:pb-6 flex flex-col gap-5 overflow-y-auto ${
         isDark ? 'bg-kds-bg text-kds-text' : 'bg-warm-cream text-deep-espresso'
       }`}
     >
